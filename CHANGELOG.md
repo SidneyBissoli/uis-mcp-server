@@ -8,6 +8,15 @@ Registry; a superfície de cada versão está em `baselines/`.
 
 ## [Unreleased]
 
+### Changed
+
+- **A leitura do envelope para a telemetria passa a vir do `@sbissoli/mcp-telemetry` 0.1.0**
+  (mcp-br-commons): os sete servidores copiavam o mesmo `src/envelope.ts`, e as cópias divergiam.
+  Ganha o PRAZO da leitura medido no senado em 01/12/2026: o `subscriptions/listen` do protocolo
+  2026-07-28 deixa o stream aberto, e a leitura em `waitUntil` era cancelada pela Cloudflare,
+  perdendo a linha de telemetria. `src/envelope.ts` vira adaptador (a regra de classe daqui ligada
+  ao pacote, mesmos nomes); os testes do envelope passam sem alteração. Só o Worker muda.
+
 ## [1.9.0] — 2026-10-27
 
 Renumerada de 1.8.1 (nunca publicada) para 1.9.0: a superfície publicada mudou (descrições no `outputSchema`), e pela convenção do repositório isso é versão minor.
