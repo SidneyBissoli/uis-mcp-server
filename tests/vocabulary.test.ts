@@ -252,8 +252,10 @@ describe("o WHERE do D1 carrega a expansão", () => {
     // Cada padrão gasta DOIS parâmetros: `p*` (começa o texto) e
     // `*[^a-z0-9]p*` (vem logo depois de algo que não é letra nem dígito).
     // Juntos, casam o INÍCIO de uma palavra — `LIKE '%p%'` casava o miolo.
+    // `name_lc` com hífen e travessão como espaço — a forma da consulta (sonda de 03/12/2026).
+    const NAME_LC = "replace(replace(name_lc, '-', ' '), '–', ' ')";
     const glob = (n: number, m: number): string =>
-      `name_lc GLOB ?${n} OR name_lc GLOB ?${m} OR code_lc GLOB ?${n} OR code_lc GLOB ?${m}`;
+      `${NAME_LC} GLOB ?${n} OR ${NAME_LC} GLOB ?${m} OR code_lc GLOB ?${n} OR code_lc GLOB ?${m}`;
     expect(consulta?.sql).toContain(`(${glob(1, 2)} OR ${glob(3, 4)} OR ${glob(5, 6)})`);
     expect(consulta?.sql).toContain(` AND (${glob(7, 8)})`);
     expect(consulta?.sql).not.toContain("LIKE");

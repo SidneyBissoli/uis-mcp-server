@@ -29,6 +29,7 @@
 import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { nomeComparavel } from "./nome-comparavel.mjs";
 
 const API = "https://api.uis.unesco.org/api";
 const BASE = `${API}/public`;
@@ -116,7 +117,7 @@ for (let i = 0; i < indicators.length; i += CHUNK) {
     const da = ind.dataAvailability ?? {};
     const b = browserInfo.get(ind.indicatorCode) ?? {};
     return `(${q(ind.indicatorCode)}, ${q(ind.name)}, ${q(ind.indicatorCode.toLowerCase())}, ${q(
-      ind.name.toLowerCase(),
+      nomeComparavel(ind.name),
     )}, ${q(ind.theme)}, ${q(isoDate(ind.lastDataUpdate))}, ${n(da.totalRecordCount)}, ${n(
       da.timeLine?.min,
     )}, ${n(da.timeLine?.max)}, ${q((da.geoUnits?.types ?? []).join(","))}, ${q(b.framework)}, ${q(b.groupId)}, ${q(b.groupName)})`;
@@ -131,7 +132,7 @@ for (let i = 0; i < indicators.length; i += CHUNK) {
 for (let i = 0; i < geounits.length; i += CHUNK) {
   const values = geounits
     .slice(i, i + CHUNK)
-    .map((g) => `(${q(g.id)}, ${q(g.name)}, ${q(g.name.toLowerCase())}, ${q(g.type)})`);
+    .map((g) => `(${q(g.id)}, ${q(g.name)}, ${q(nomeComparavel(g.name))}, ${q(g.type)})`);
   lines.push(`INSERT INTO uis_geounits (id, name, name_lc, type) VALUES\n${values.join(",\n")};`);
 }
 

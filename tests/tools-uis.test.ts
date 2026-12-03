@@ -356,3 +356,68 @@ describe("noticesFromUisRecords", () => {
     expect(noticesFromUisRecords([rec(null, null)])).toEqual([]);
   });
 });
+
+/** Achados da sonda de 03/12/2026 (1.9.1): o que a resposta calava. */
+describe("sonda de 03/12: o que a resposta calava", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const BRA = { indicatorId: "CR.1", geoUnit: "BRA", year: 2022, value: 97.1, magnitude: null, qualifier: null };
+
+  it("código que existe e não trouxe linha avisa — BRA + ARG em 2018–2024 voltava só o Brasil, calado", async () => {
+    vi.stubGlobal("fetch", mockUisFetch({ records: [BRA], hints: [] }));
+    const r = (await uisGetDataHandler({} as Env)({
+      indicators: ["CR.1"],
+      geo_units: ["BRA", "ARG"],
+      start_year: 2018,
+      end_year: 2024,
+    })) as { structuredContent: Record<string, unknown> };
+    expect(r.structuredContent.rows_count).toBe(1);
+    expect(r.structuredContent.warnings).toEqual([
+      "No records for geo unit ARG in this selection — it exists, but the UIS publishes no value for these indicators and years.",
+    ]);
+  });
+
+  it("indicador sem linha também, e o inexistente fica só com o aviso da fonte (sem aviso dobrado)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      mockUisFetch({ records: [BRA], hints: [{ code: "UIS::HINT::001", message: "The indicator could not be found, XX.FALSO" }] }),
+    );
+    const r = (await uisGetDataHandler({} as Env)({
+      indicators: ["CR.1", "NER.02.CP", "XX.FALSO"],
+      geo_units: ["BRA"],
+    })) as { structuredContent: Record<string, unknown> };
+    const warnings = r.structuredContent.warnings as string[];
+    expect(warnings).toHaveLength(2);
+    expect(warnings[0]).toContain("XX.FALSO");
+    expect(warnings[1]).toContain("indicator NER.02.CP");
+    expect(warnings.join(" ")).not.toContain("No records for indicator XX.FALSO");
+  });
+
+  it("ano inicial depois do final é erro pedagógico, sem ida à fonte", async () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+    const r = (await uisGetDataHandler({} as Env)({ indicators: ["CR.1"], start_year: 2024, end_year: 2018 })) as {
+      content: Array<{ text: string }>;
+      isError?: boolean;
+    };
+    expect(r.isError).toBe(true);
+    expect(r.content[0]?.text).toContain("Invalid year range: start_year (2024) is after end_year (2018)");
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("página além do fim diz que há resultados antes, nas duas listas", async () => {
+    const env = { CATALOG_DB: fakeDb({ rows: [], total: 15, retrievedAt: "2026-09-03T16:17:44Z" }) } as unknown as Env;
+    const ind = (await uisSearchIndicatorsHandler(env)({ query: "expenditure", offset: 500 })) as {
+      structuredContent: Record<string, unknown>;
+    };
+    expect(ind.structuredContent.hint).toBe("offset 500 is past the last match (15 in total) — page from offset 0.");
+    const geo = (await uisListGeoUnitsHandler(env)({ offset: 500 })) as { structuredContent: Record<string, unknown> };
+    expect(geo.structuredContent.hint).toBe("offset 500 is past the last match (15 in total) — page from offset 0.");
+  });
+
+  it("país não achado ganha dica de como procurar", async () => {
+    const env = { CATALOG_DB: fakeDb({ rows: [], total: 0, retrievedAt: "2026-09-03T16:17:44Z" }) } as unknown as Env;
+    const geo = (await uisListGeoUnitsHandler(env)({ search: "Brasil" })) as { structuredContent: Record<string, unknown> };
+    expect(String(geo.structuredContent.hint)).toContain("substring of the English name");
+  });
+});

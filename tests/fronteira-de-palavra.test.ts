@@ -170,3 +170,91 @@ describe("os dois caminhos de busca respondem igual", () => {
     expect((await noSql(query)).sort()).toEqual(naMemoria(query).sort());
   });
 });
+
+/**
+ * Hífen: a grafia da PRÓPRIA UIS dava zero até a 1.9.0 (sonda de 03/12/2026). A consulta troca o
+ * hífen por espaço (`queryTerms` do mcp-search: "pre-primary" vira a frase "pre primary"), mas o D1
+ * guardava `name_lc` só minúsculo, com o hífen — nenhum dos 1.466 nomes hifenizados casava pela sua
+ * forma escrita. Provado nas três formas do texto: o D1 ANTIGO (minúsculo, que segue em produção até
+ * a próxima semeadura), o D1 NOVO (`nomeComparavel` do seed) e a memória.
+ */
+describe("consulta hifenizada acha o nome hifenizado — D1 antigo, D1 novo e memória", async () => {
+  const { nomeComparavel } = await import("../scripts/nome-comparavel.mjs");
+  const { normalizeName } = await import("../src/uis/vocabulary.js");
+  const { searchUisGeoUnits } = await import("../src/uis/catalog.js");
+
+  const HIFENIZADOS = [
+    "Net enrolment rate, pre-primary, both sexes (%)",
+    "Out-of-school rate for children of primary school age, both sexes (%)",
+    "Proficiency in environmental science – Cognitive dimension, female (%)",
+    "Total net enrolment rate, primary, both sexes (%)",
+  ];
+
+  const bancoCom = (forma: (s: string) => string): DatabaseSync => {
+    const b = new DatabaseSync(":memory:");
+    b.exec("CREATE TABLE uis_indicators (code TEXT, name TEXT, name_lc TEXT, code_lc TEXT)");
+    const i = b.prepare("INSERT INTO uis_indicators VALUES (?, ?, ?, ?)");
+    for (const [k, nome] of HIFENIZADOS.entries()) i.run(`H.${k}`, nome, forma(nome), `h.${k}`);
+    return b;
+  };
+  const antigo = bancoCom(lc);
+  const novo = bancoCom(nomeComparavel);
+  const sqlEm = async (b: DatabaseSync, query: string): Promise<string[]> => {
+    const { sql, params } = await whereReal(query);
+    return b.prepare(`SELECT name FROM uis_indicators WHERE ${sql}`).all(...params).map((r) => String(r.name));
+  };
+  const memoria = (query: string): string[] => {
+    const expanded = expandQuery(query);
+    return HIFENIZADOS.filter((n) => expanded.every((t) => matchesTerm(normalizeName(n), t)));
+  };
+
+  it.each([
+    ["pre-primary", [HIFENIZADOS[0]]],
+    ["out-of-school", [HIFENIZADOS[1]]],
+    ["out of school", [HIFENIZADOS[1]]],
+    ["cognitive dimension female", [HIFENIZADOS[2]]],
+  ] as const)("'%s' casa igual nos três", async (query, esperado) => {
+    expect(await sqlEm(antigo, query)).toEqual(esperado);
+    expect(await sqlEm(novo, query)).toEqual(esperado);
+    expect(memoria(query)).toEqual(esperado);
+  });
+
+  it("'primary' segue achando o pre-primary pela fronteira do hífen (comportamento de antes)", async () => {
+    expect((await sqlEm(novo, "primary")).length).toBe(3);
+  });
+
+  it("o seed grava o nome na MESMA forma que a consulta compara", () => {
+    for (const nome of [...HIFENIZADOS, "Côte d'Ivoire", "Saint-Barthélemy", "Åland Islands", "Guinea-Bissau"]) {
+      expect(nomeComparavel(nome)).toBe(normalizeName(nome));
+    }
+  });
+
+  it("geo unit: 'Guinea Bissau' e 'guinea-bissau' acham Guinea-Bissau no D1 antigo e no novo", async () => {
+    for (const forma of [lc, nomeComparavel]) {
+      const b = new DatabaseSync(":memory:");
+      b.exec("CREATE TABLE uis_geounits (id TEXT, name TEXT, name_lc TEXT, type TEXT)");
+      for (const [id, nome] of [["GNB", "Guinea-Bissau"], ["GIN", "Guinea"], ["CIV", "Côte d'Ivoire"]] as const) {
+        b.prepare("INSERT INTO uis_geounits VALUES (?, ?, ?, 'NATIONAL')").run(id, nome, forma(nome));
+      }
+      for (const busca of ["Guinea Bissau", "guinea-bissau"]) {
+        const visto: { sql: string; params: unknown[] }[] = [];
+        const d1 = {
+          prepare(sql: string) {
+            const stmt = {
+              bind: (...params: unknown[]) => (visto.push({ sql, params }), stmt),
+              first: async () => ({ n: 0 }),
+              all: async () =>
+                sql.includes("uis_meta") ? { results: [{ key: "retrieved_at", value: "2026-12-03T00:00:00Z" }] } : { results: [] },
+            };
+            return stmt;
+          },
+        } as unknown as D1Database;
+        await searchUisGeoUnits({ CATALOG_DB: d1 } as Env, busca, undefined, 100, 0);
+        const sel = visto.find((v) => v.sql.includes("FROM uis_geounits") && v.sql.includes("ORDER BY"))!;
+        const where = /WHERE ([\s\S]+?) ORDER BY/.exec(sel.sql)![1];
+        const ids = b.prepare(`SELECT id FROM uis_geounits WHERE ${where}`).all(...(sel.params as string[])).map((r) => r.id);
+        expect(ids, `${busca} sobre name_lc ${forma === lc ? "antigo" : "novo"}`).toEqual(["GNB"]);
+      }
+    }
+  });
+});

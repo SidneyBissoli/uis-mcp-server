@@ -8,6 +8,44 @@ Registry; a superfície de cada versão está em `baselines/`.
 
 ## [Unreleased]
 
+## [1.10.0] — 2026-12-03
+
+Achados da SONDA de 03/12/2026 (passo 0 das quatro camadas de teste: as cinco tools chamadas em
+produção com argumentos plausíveis e errados, e a resposta lida). Minor porque a description do
+`search` mudou (superfície publicada).
+
+### Corrigido
+
+- **A grafia da própria UIS dava zero na busca.** `uis_search_indicators "pre-primary"` e
+  `"out-of-school"` respondiam 0 (enquanto `"out of school"` achava 131), e a dica do zero mandava
+  escrever justamente `pre-primary`; `uis_list_geo_units "Guinea Bissau"` não achava Guinea-Bissau.
+  A consulta já trocava hífen por espaço (`queryTerms` do `@sbissoli/mcp-search`), mas o D1
+  comparava com o `name_lc` gravado só em minúsculas, com o hífen — 1.466 dos 5.302 nomes de
+  indicador são hifenizados. O SQL agora compara o `name_lc` com hífen e travessão como espaço
+  (vale já, sem regravar o D1), o seed grava `name_lc` na forma da consulta
+  (`scripts/nome-comparavel.mjs`, preso ao pacote por teste) e o catálogo em memória (stdio) usa
+  a mesma normalização. Provado em SQLite de verdade contra o `name_lc` antigo e o novo, com
+  mutação (`tests/fronteira-de-palavra.test.ts`).
+- **País ou indicador que existe e não trouxe linha sumia calado.** `uis_get_data` com BRA + ARG
+  em 2018–2024 devolvia só o Brasil (a UIS publica CR.1 da Argentina só em 2010), e o resultado
+  passava por completo. Agora cada código pedido sem linha ganha um aviso em `warnings`; o
+  inexistente segue só com o aviso da fonte.
+- **Intervalo de anos invertido** (`start_year` 2024, `end_year` 2018) ia à UIS e voltava vazio com
+  a dica de conferir os códigos, que estavam certos. Agora é erro pedagógico, sem ida à fonte.
+- **Página além do fim** (`offset` 500 num total de 15) voltava vazia sem dica, nas duas listas;
+  agora diz o total e manda paginar do 0. `uis_list_geo_units` sem resultado ganha dica de como
+  procurar.
+- **`search` prometia "Portuguese or English"** e `"alfabetização"` devolvia lista vazia: o catálogo
+  da UIS só tem nomes em inglês. A description agora diz "English" (`queryLanguages` do
+  `@sbissoli/mcp-search` 0.10.0).
+
+### Fica para a próxima
+
+- O catálogo do D1 é de 03/09/2026 (release `20260507`): a UIS publica hoje 5.302 indicadores e
+  467 geo units contra ~5.060 e 462 servidos. A renovação vira cron (item seguinte do ROADMAP),
+  que também regrava o `name_lc` normalizado — até lá, `"Cote d'Ivoire"` sem acento só casa no
+  stdio.
+
 ### Changed
 
 - **A leitura do envelope para a telemetria passa a vir do `@sbissoli/mcp-telemetry` 0.1.0**

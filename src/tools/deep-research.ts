@@ -372,6 +372,9 @@ export function registerDeepResearchTools(server: McpServer, env: Env, record: R
   registerFromPackage(server, {
     ...deepResearchHandlers(env),
     locale: "en",
+    // O catálogo da UIS só tem nomes em inglês: a description prometia "Portuguese or English" e
+    // `search "alfabetização"` devolvia lista vazia (sonda de 03/12/2026; opção do mcp-search 0.10.0).
+    queryLanguages: "English",
     corpus:
       "UNESCO UIS statistics (≈5,000 indicators: education — enrolment, completion, literacy, teachers, " +
       "spending, SDG 4 —, science/R&D (SDG 9.5), culture (SDG 11.4) and demographic context)",

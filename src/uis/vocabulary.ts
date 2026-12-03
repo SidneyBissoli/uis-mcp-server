@@ -131,5 +131,12 @@ export const expandQuery = vocabulary.expandQuery;
 export const vocabularyNotes = vocabulary.vocabularyNotes;
 /** Um nome (ou código) de indicador casa o termo expandido? (mesma semântica do LIKE do D1) */
 export const matchesTerm = vocabulary.matchesTerm;
+/**
+ * A forma em que nome de indicador ou de geo unit é COMPARADO: minúsculo, sem acento, hífen e
+ * travessão como espaço — a mesma que a consulta recebe em `queryTerms`. Os dois lados precisam
+ * dela: até a 1.9.0 só a consulta passava por aqui e `pre-primary` (a grafia da própria UIS) dava
+ * zero (sonda de 03/12/2026).
+ */
+export const normalizeName = vocabulary.normalize;
 /** A ponta inversa: as palavras com que se PERGUNTA por este nome — keywords do índice de `search`. */
 export const askedWordsFor = vocabulary.askedWordsFor;
