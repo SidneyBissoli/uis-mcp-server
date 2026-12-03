@@ -369,7 +369,7 @@ Every tool goes through the portfolio's four test layers, built on
    here means our code changed.
 4. **Evals**: tool choice (below) and answers — `npm run eval:answers` asks each question in
    `evals/answers.ts` to a real model through `claude -p` against production and checks the facts in
-   the final answer.
+   the final answer. Run of 2026-12-03 (Sonnet): **5/5** — `evals/results/answers-2026-12-03.md`.
 
 ## Evals
 
