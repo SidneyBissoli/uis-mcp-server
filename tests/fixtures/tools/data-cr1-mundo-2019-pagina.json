@@ -1,0 +1,1028 @@
+{
+  "caso": "data-cr1-mundo-2019-pagina",
+  "tool": "uis_get_data",
+  "args": {
+    "indicators": [
+      "CR.1"
+    ],
+    "start_year": 2019,
+    "end_year": 2019,
+    "limit": 50
+  },
+  "gravadoEm": "2026-12-03T12:27:48.894Z",
+  "interacoes": [
+    {
+      "metodo": "GET",
+      "url": "https://api.uis.unesco.org/api/public/versions/default",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "json": {
+        "version": "20261125-0771d5ca",
+        "publicationDate": "2026-11-25T22:02:15.296Z",
+        "description": "string",
+        "themeDataStatus": [
+          {
+            "theme": "EDUCATION",
+            "lastUpdate": "12/11/2026",
+            "description": "November 2026 Data Release"
+          },
+          {
+            "theme": "SCIENCE_TECHNOLOGY_INNOVATION",
+            "lastUpdate": "24/11/2026",
+            "description": "November 2026 Data Release"
+          },
+          {
+            "theme": "CULTURE",
+            "lastUpdate": "02/09/2026",
+            "description": "November 2026 Data Release"
+          },
+          {
+            "theme": "DEMOGRAPHIC_SOCIOECONOMIC",
+            "lastUpdate": "12/11/2026",
+            "description": "November 2026 Data Release"
+          }
+        ]
+      }
+    },
+    {
+      "metodo": "GET",
+      "url": "https://api.uis.unesco.org/api/public/data/indicators?indicator=CR.1&start=2019&end=2019&version=20261125-0771d5ca",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "json": {
+        "hints": [],
+        "records": [
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "ARM",
+            "year": 2019,
+            "value": 99.56634521484375,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "AUT",
+            "year": 2019,
+            "value": 98.575,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "BEN",
+            "year": 2019,
+            "value": 53.44025039672852,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "BGD",
+            "year": 2019,
+            "value": 82.60852813720703,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "BLR",
+            "year": 2019,
+            "value": 100,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "BOL",
+            "year": 2019,
+            "value": 95.30000305175781,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "BRA",
+            "year": 2019,
+            "value": 95.69999694824219,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "BWA",
+            "year": 2019,
+            "value": 99.26930236816406,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "CAF",
+            "year": 2019,
+            "value": 27.04540061950684,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "CHE",
+            "year": 2019,
+            "value": 98.905,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "CIV",
+            "year": 2019,
+            "value": 61.7934455871582,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "COK",
+            "year": 2019,
+            "value": 100,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "COL",
+            "year": 2019,
+            "value": 93.0999984741211,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "CRI",
+            "year": 2019,
+            "value": 96.9000015258789,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "CUB",
+            "year": 2019,
+            "value": 99.65849304199219,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "DNK",
+            "year": 2019,
+            "value": 99.395,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "DOM",
+            "year": 2019,
+            "value": 90.70519256591797,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "DZA",
+            "year": 2019,
+            "value": 94.05358123779297,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "ECU",
+            "year": 2019,
+            "value": 98.19999694824219,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "ESP",
+            "year": 2019,
+            "value": 97.965,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "EST",
+            "year": 2019,
+            "value": 99.515,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "ETH",
+            "year": 2019,
+            "value": 55.64854049682617,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "FIN",
+            "year": 2019,
+            "value": 99.65,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "FRA",
+            "year": 2019,
+            "value": 99.395,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "GBR",
+            "year": 2019,
+            "value": 99.795,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "GNB",
+            "year": 2019,
+            "value": 38.54150772094727,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "GPE: East Asia & Pacific WB FY27, August 2026",
+            "year": 2019,
+            "value": 93.5,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "GPE: Europe & Central Asia WB FY27, August 2026",
+            "year": 2019,
+            "value": 99.4000015258789,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "GPE: Fragile or Conflict-affected countries (FCAC) FY27, August 2026",
+            "year": 2019,
+            "value": 65.5999984741211,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "GPE: Latin America & Caribbean WB FY27, August 2026",
+            "year": 2019,
+            "value": 75.30000305175781,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "GPE: Low income WB FY27, August 2026",
+            "year": 2019,
+            "value": 52.59999847412109,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "GPE: Lower middle Income WB FY27, August 2026",
+            "year": 2019,
+            "value": 79.4000015258789,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "GPE: Middle East, North Africa, Afghanistan & Pakistan WB FY27, August 2026",
+            "year": 2019,
+            "value": 73.9000015258789,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "GPE: Non Fragile & non Conflict-affected countries (NON-FCAC) FY27, August 2026",
+            "year": 2019,
+            "value": 81.9000015258789,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "GPE: Overall FY27, all 94 countries, August 2026",
+            "year": 2019,
+            "value": 71.80000305175781,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "GPE: South Asia WB FY27, August 2026",
+            "year": 2019,
+            "value": 66,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "GPE: Sub-Saharan Africa WB FY27, August 2026",
+            "year": 2019,
+            "value": 61.79999923706055,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "GPE: Upper middle Income WB FY27, August 2026",
+            "year": 2019,
+            "value": 90.0999984741211,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "GRC",
+            "year": 2019,
+            "value": 99.26,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "GRD",
+            "year": 2019,
+            "value": 97.86282348632812,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "GTM",
+            "year": 2019,
+            "value": 81.59442901611328,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "GUY",
+            "year": 2019,
+            "value": 98.21882629394531,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "HND",
+            "year": 2019,
+            "value": 87.39939880371094,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "HRV",
+            "year": 2019,
+            "value": 99.3,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "HUN",
+            "year": 2019,
+            "value": 99.02,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "IDN",
+            "year": 2019,
+            "value": 97.30517578125,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "IND",
+            "year": 2019,
+            "value": 94.15231323242188,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "IRN",
+            "year": 2019,
+            "value": 97.70773315429688,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "ITA",
+            "year": 2019,
+            "value": 99.6,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "JAM",
+            "year": 2019,
+            "value": 96.36966705322266,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "KEN",
+            "year": 2019,
+            "value": 80.43219757080078,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "KHM",
+            "year": 2019,
+            "value": 78.16902160644531,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "KIR",
+            "year": 2019,
+            "value": 98.24307250976562,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "LBN",
+            "year": 2019,
+            "value": 97.3689193725586,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "LBR",
+            "year": 2019,
+            "value": 30.5327091217041,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "LKA",
+            "year": 2019,
+            "value": 98.5132064819336,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "LTU",
+            "year": 2019,
+            "value": 99.53,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "LVA",
+            "year": 2019,
+            "value": 99.485,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "MDA",
+            "year": 2019,
+            "value": 99.56352233886719,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "MDV",
+            "year": 2019,
+            "value": 99.54241943359375,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "MEX",
+            "year": 2019,
+            "value": 97.29398345947266,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "MHL",
+            "year": 2019,
+            "value": 98.57152557373047,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "NOR",
+            "year": 2019,
+            "value": 99.515,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "NPL",
+            "year": 2019,
+            "value": 81.83760070800781,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "PAK",
+            "year": 2019,
+            "value": 63.7688102722168,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "PAN",
+            "year": 2019,
+            "value": 97.4000015258789,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "PER",
+            "year": 2019,
+            "value": 97.4000015258789,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "POL",
+            "year": 2019,
+            "value": 99.235,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "PRT",
+            "year": 2019,
+            "value": 98.11999999999999,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "PRY",
+            "year": 2019,
+            "value": 94.31201934814453,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "PSE",
+            "year": 2019,
+            "value": 99.45809936523438,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "ROU",
+            "year": 2019,
+            "value": 98.385,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "RUS",
+            "year": 2019,
+            "value": 100,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "SDG: Australia and New Zealand",
+            "year": 2019,
+            "value": 99.4000015258789,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "SDG: Central Asia",
+            "year": 2019,
+            "value": 99.5,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "SDG: Central and Southern Asia",
+            "year": 2019,
+            "value": 86.5999984741211,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "SDG: Eastern Asia",
+            "year": 2019,
+            "value": 98.4000015258789,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "SDG: Eastern and South-Eastern Asia",
+            "year": 2019,
+            "value": 97,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "SDG: Europe",
+            "year": 2019,
+            "value": 99.5999984741211,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "SDG: Europe and Northern America",
+            "year": 2019,
+            "value": 99.69999694824219,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "SDG: Landlocked Developing Countries",
+            "year": 2019,
+            "value": 60.29999923706055,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "SDG: Latin America and the Caribbean",
+            "year": 2019,
+            "value": 92,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "SDG: Least Developed Countries",
+            "year": 2019,
+            "value": 61.5,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "SDG: Northern Africa",
+            "year": 2019,
+            "value": 87.0999984741211,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "SDG: Northern Africa and Western Asia",
+            "year": 2019,
+            "value": 87.5,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "SDG: Northern America",
+            "year": 2019,
+            "value": 99.9000015258789,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "SDG: Oceania",
+            "year": 2019,
+            "value": 85.30000305175781,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "SDG: Oceania (excluding Australia and New Zealand)",
+            "year": 2019,
+            "value": 67.19999694824219,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "SDG: Small Island Developing States",
+            "year": 2019,
+            "value": 74.0999984741211,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "SDG: South-Eastern Asia",
+            "year": 2019,
+            "value": 94.80000305175781,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "SDG: Southern Asia",
+            "year": 2019,
+            "value": 86.19999694824219,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "SDG: Sub-Saharan Africa",
+            "year": 2019,
+            "value": 62.79999923706055,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "SDG: Western Asia",
+            "year": 2019,
+            "value": 88,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "SDG: World",
+            "year": 2019,
+            "value": 86.0999984741211,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "SEN",
+            "year": 2019,
+            "value": 47.381591796875,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "SLE",
+            "year": 2019,
+            "value": 69.43415069580078,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "SLV",
+            "year": 2019,
+            "value": 89.80000305175781,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "SRB",
+            "year": 2019,
+            "value": 99.50064849853516,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "STP",
+            "year": 2019,
+            "value": 87.1497573852539,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "SVN",
+            "year": 2019,
+            "value": 99.375,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "SWE",
+            "year": 2019,
+            "value": 98.42999999999999,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "TCA",
+            "year": 2019,
+            "value": 98.71131134033203,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "TCD",
+            "year": 2019,
+            "value": 26.90465927124023,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "THA",
+            "year": 2019,
+            "value": 98.67411041259766,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "TKM",
+            "year": 2019,
+            "value": 99.35215759277344,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "TON",
+            "year": 2019,
+            "value": 98.21354675292969,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "TUN",
+            "year": 2019,
+            "value": 97.17401885986328,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "TUV",
+            "year": 2019,
+            "value": 100,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "UGA",
+            "year": 2019,
+            "value": 42.4307861328125,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "URY",
+            "year": 2019,
+            "value": 98.0999984741211,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "USA",
+            "year": 2019,
+            "value": 99.11,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "VUT",
+            "year": 2019,
+            "value": 82.53495025634766,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "WB: High income (July 2026)",
+            "year": 2019,
+            "value": 99.69999694824219,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "WB: Low income (July 2026)",
+            "year": 2019,
+            "value": 54.5,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "WB: Lower middle income (July 2026)",
+            "year": 2019,
+            "value": 84.5999984741211,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "WB: Middle income (July 2026)",
+            "year": 2019,
+            "value": 89.19999694824219,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "WB: Upper middle income (July 2026)",
+            "year": 2019,
+            "value": 96.19999694824219,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "WLF",
+            "year": 2019,
+            "value": 99.86921691894531,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "WSM",
+            "year": 2019,
+            "value": 98.07785034179688,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "ZAF",
+            "year": 2019,
+            "value": 95.64742279052734,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "ZWE",
+            "year": 2019,
+            "value": 88.80677795410156,
+            "magnitude": null,
+            "qualifier": null
+          }
+        ],
+        "indicatorMetadata": []
+      }
+    }
+  ]
+}

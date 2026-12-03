@@ -266,12 +266,17 @@ indicator, which code":
   from `/versions/default` and cached for 24 h — reproducible, and it reuses the upstream's own
   cache. The release is the `data_vintage` (e.g. `20260507-91260335 (published 2026-05-08)`);
   when the UIS publishes a new release, data queries move to it within 24 h.
-- **5,000 records per response, at most 25 indicators per call.** Above that the server returns
-  an explanatory error with the real count — it **never truncates silently**, since partial data
-  presented as complete would break the provenance contract. The UIS's own ceiling of 100,000
+- **Pages of up to 200 records (default 100), at most 25 indicators per call.** `uis_get_data`
+  returns `total_rows`, `has_more` and `next_offset`, in a stable order (indicator, geo unit, year):
+  page with `offset`. Until 1.10.0 a whole selection of up to 5,000 records came back at once —
+  measured on 2026-12-03, 4,685 records were 870,000 characters (1.45 million with footnotes), far
+  above the ~80,000 an MCP client such as Claude Code passes on, so the model read a silently cut
+  fraction. Selections above 5,000 records are still refused with the real count, and the server
+  **never truncates silently**, since partial data presented as complete would break the
+  provenance contract. The UIS's own ceiling of 100,000
   records comes back as the upstream's explanatory HTTP 400, passed through.
-- **The indicator catalogue is a snapshot of a UIS release**, refreshed by hand when the UIS
-  publishes a new one (2–3 times a year); its real `retrieved_at` is reported in the provenance
+- **The indicator catalogue is a snapshot of a UIS release**, renewed by a weekly cron on the
+  hosted server (and downloaded at the first search on stdio); its real `retrieved_at` is reported in the provenance
   of `uis_search_indicators`, so its age is always visible (`served_from_cache: true`).
 - **`retrieved_at` is always the real instant of extraction from the UIS**, never the build or
   response time. When an answer joins parts extracted at different moments (`uis_get_data`: the
@@ -348,6 +353,23 @@ Notes for operators:
 - The UIS Data API accepts Node's `fetch` as is (no header workaround needed, unlike the ILO
   gateway).
 - Optional Bearer auth (`wrangler secret put API_KEY`); token-bucket rate limit per IP.
+
+## Tests in four layers
+
+Every tool goes through the portfolio's four test layers, built on
+[`@sbissoli/mcp-tool-tests`](https://www.npmjs.com/package/@sbissoli/mcp-tool-tests):
+
+1. **Coverage guard** (`tests/tool-coverage.test.ts`, in `npm test`): every tool in `tools/list` has
+   a case, a recording, a tool-choice query and an answer question — a new tool fails until covered.
+2. **Live, with content checked** (`tests/live/`, weekly in `integration.yml`): each case in
+   `tests/support/tool-cases.ts` against the real UIS Data API, plus size and ceiling gates (the
+   worst case of each tool, also with the maximum `limit`, fits in what the client receives).
+3. **Replay** (`tests/tools/tool-replay.test.ts`, in `npm test`): the same cases offline, against
+   the UIS responses recorded by `npm run fixtures:record` (`tests/fixtures/tools/`, ~570 KB) — red
+   here means our code changed.
+4. **Evals**: tool choice (below) and answers — `npm run eval:answers` asks each question in
+   `evals/answers.ts` to a real model through `claude -p` against production and checks the facts in
+   the final answer.
 
 ## Evals
 

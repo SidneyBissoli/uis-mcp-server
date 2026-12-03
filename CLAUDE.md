@@ -94,6 +94,35 @@ valores (README, "Behaviour and limits").
 
 ## Testes
 
+### Quatro camadas (desde 03/12/2026, PR do 1.11.0)
+
+O plano do portfólio de 29/11/2026, sobre o `@sbissoli/mcp-tool-tests` 0.5.0 (as funções vêm do
+commons; aqui só as tabelas e o cliente). A tabela única é `tests/support/tool-cases.ts` (10 casos, um
+`check` de CONTEÚDO por caso, `node:assert` para o gravador importar fora do vitest):
+
+1. **Guarda de cobertura** — `tests/tool-coverage.test.ts` (no `npm test`): toda tool do `tools/list`
+   tem caso, gravação da MESMA chamada, consulta de escolha (4a, `evals/fixtures/queries.ts`), pergunta
+   de resposta (4b, `evals/answers.ts`) e caso amplo; toda tool com `limit` tem `offset`.
+2. **Ao vivo** — `tests/live/tools-live.live.test.ts` + `tamanho.live.test.ts` (portões de tamanho e
+   de teto, casos em `tests/support/casos-amplos.ts`), só com `INTEGRATION_TESTS=1`;
+   `integration.yml` semanal no desktop. ~7 s.
+3. **Reprodução** — `tests/tools/tool-replay.test.ts` (no `npm test`) contra
+   `tests/fixtures/tools/<id>.json[.gz]`, escritas SÓ por `npm run fixtures:record [-- <trecho do id>]`
+   (grava só quando o check passa ao vivo). ~570 KB: cada caso que toca o catálogo grava o
+   `/definitions/indicators` inteiro (~77 KB comprimido), inclusive os de geo units — o carregador do
+   stdio baixa os três endpoints juntos. Mutação provada em 03/12 (4 de 4): data MM/DD, aviso de
+   país sem linhas calado, busca sem normalizar o hífen, página sem corte.
+4. **Avaliações** — 4a `npm run eval` (API PAGA, só com ordem do dono); 4b `npm run eval:answers`
+   (`claude -p` na assinatura, contra a produção; `--only <id>` para parte).
+
+Cliente comum: `tests/support/chamar-tool.ts` (troca cache e catálogo em memória antes de CADA
+chamada, senão a gravação do 2º caso sai vazia; `nomesDosParametros: { limite: "limit",
+paginadores: ["offset"] }`). Valor muda a cada release da UIS: check afirma faixa/relação, e
+código/nome/ordem exatos. Reprodução verde + ao vivo vermelho = a FONTE mudou (regravar depois de
+entender).
+
+### Os demais
+
 `tests/` (vitest), todos offline. Os que guardam uma classe de defeito, e por quê (cada um
 explica no cabeçalho):
 
@@ -140,6 +169,8 @@ teste roda antes do `registro`. Qualquer um confere de fora:
   `wrangler.jsonc`, `surface.lock.json`, o próprio workflow) e dispatch: testes ANTES do
   wrangler, deploy, versão hospedada = `package.json`, smoke de produção e
   `mcp-surface verificar` (o no ar = a trava). Sem os secrets da Cloudflare, o job se pula.
+- `integration.yml` — camadas 2 e portões ao vivo (Testes → Quatro camadas), segunda 08:15 UTC,
+  no executor `desktop-br`.
 - `mcpscore.yml` — catraca de conformidade em dois jobs. `stdio`: o CÓDIGO DO PR, por
   `dist/cli.js`, piso 87 (medido em 08/10/2026; a diferença para o 88 do ilo é só o
   denominador, sem prompts aqui) — em PR, push e semanal. `remoto`: PRODUÇÃO, piso 100, no
@@ -176,6 +207,13 @@ O deploy do Worker não depende da tag: sai no push em `main` (caminhos acima).
 - **Política de rede medida** (1.1.0, 27/09/2026): 35 s por tentativa, até 3 tentativas em 5xx,
   429 (respeitando `Retry-After`) e erro de rede, 45 s no total; timeout, 504, o 400 do teto e
   404 não são repetidos (`src/uis/upstream.ts`, README).
+- **A data da UIS é DD/MM/AAAA.** `lastDataUpdate` "24/11/2026" (não há mês 24) e "12/11/2026" =
+  "November 2026 Data Release" (medido 03/12/2026). Até a 1.10.0 o servidor lia MM/DD e servia
+  2026-12-11, no futuro (`isoDateFromUis`, seed e cron com a mesma regra).
+- **Resposta inteira estoura o cliente.** O Claude Code repassa ~80 mil caracteres; o
+  `uis_get_data` devolvia até 5.000 registros de uma vez (~175 caracteres por linha, ~310 com notas
+  = até 1,45 milhão). Desde a 1.11.0, páginas de 100 (máx. 200) com `total_rows`; o portão de teto
+  ao vivo guarda.
 - **A palavra do usuário não é a da UIS.** Substring sobre o nome devolvia ZERO para
   `enrollment`, `spending`, `preschool` (a UIS escreve `enrolment`, `expenditure`,
   `pre-primary`); medido no catálogo de 5.063 indicadores em 16/09/2026
