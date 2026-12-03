@@ -24,6 +24,11 @@
 
   // Catálogo UIS (~5.060 indicadores + 462 geo units, medições docs/06) — busca
   // 100% local, sem chamada ao upstream. Seed: scripts/seed-uis-catalog.mjs.
+  // Renovação semanal do catálogo D1 (src/uis/catalog-refresh.ts): a UIS publica 2–3 releases por
+  // ano e o seed manual deixava o catálogo envelhecer calado (03/09 → 03/12/2026). Segunda 07:00 UTC,
+  // uma hora depois do cron do ilo.
+  "triggers": { "crons": ["0 7 * * 1"] },
+
   "d1_databases": [
     { "binding": "CATALOG_DB", "database_name": "uis-catalog", "database_id": "712e9387-8b12-4358-a88d-2605a489def1" }
   ],

@@ -333,10 +333,12 @@ node scripts/smoke-mcp.mjs      # smoke contra a produção (initialize → tool
 
 Notas para quem opera:
 
-- **O refresh do catálogo** é manual, uma vez por release de dados da UIS (sem cron). O smoke em
-  produção imprime a release corrente da Data API; quando ela diverge da release do seed, re-seedar
-  com os três comandos acima. As consultas de dados seguem a release default sozinhas, então só o
-  catálogo envelhece — e a idade dele está exposta na proveniência.
+- **O refresh do catálogo** roda num cron semanal (segunda 07:00 UTC, `src/uis/catalog-refresh.ts`): o
+  Worker baixa as mesmas quatro respostas oficiais do seed e troca o catálogo do D1 numa transação
+  só, recusando resposta pequena demais da fonte (`@sbissoli/mcp-catalog`) — execução que falha
+  mantém o catálogo antigo e aparece como falha no painel de Cron Triggers da Cloudflare. O seed
+  acima fica para o D1 local ou o primeiro deploy. Consultas de dados seguem a release padrão
+  sozinhas, e a idade do catálogo aparece na proveniência.
 - A UIS Data API aceita o `fetch` do Node como ele é (sem o contorno de cabeçalho que o gateway da
   OIT exige).
 - Autenticação Bearer opcional (`wrangler secret put API_KEY`); rate limit token-bucket por IP.

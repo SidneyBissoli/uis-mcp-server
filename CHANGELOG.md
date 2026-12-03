@@ -8,6 +8,18 @@ Registry; a superfície de cada versão está em `baselines/`.
 
 ## [Unreleased]
 
+### Added
+
+- **Cron semanal de renovação do catálogo D1** (segunda 07:00 UTC, `scheduled` em `src/index.ts`,
+  `src/uis/catalog-refresh.ts`). O catálogo só mudava com o seed manual e estava parado desde
+  03/09/2026 (release 20260507): a UIS publicava 5.302 indicadores e 467 geo units contra ~5.060 e
+  462 servidos (sonda de 03/12/2026). O Worker baixa as mesmas quatro respostas do seed e troca as
+  três tabelas num `db.batch` pelo `@sbissoli/mcp-catalog` 0.1.0 (guarda de tamanho: resposta
+  minguada não substitui o catálogo; uma transação só); sem as definições do Data Browser, recusa
+  (todo `framework_id` viraria NULL). O `name_lc` sai normalizado, como a busca compara desde a
+  1.10.0. Medido com a UIS real: 5.781 comandos num batch, 18 ms de conversão, 0,4 s ao todo. Só o
+  Worker muda.
+
 ## [1.10.0] — 2026-12-03
 
 Achados da SONDA de 03/12/2026 (passo 0 das quatro camadas de teste: as cinco tools chamadas em

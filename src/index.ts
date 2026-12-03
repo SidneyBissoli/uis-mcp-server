@@ -17,6 +17,7 @@ import { landingResponse } from "./landing.js";
 import { EXAMPLES_ROUTE, examplesResponse } from "./examples.js";
 import { discoveryResponseForPath } from "./discovery.js";
 import { logger } from "./logger.js";
+import { refreshCatalog } from "./uis/catalog-refresh.js";
 import { cursorRejection } from "./pagination.js";
 import { checkRateLimit } from "./rate-limit.js";
 import { SELF_ROUTE, withAnalytics, tagRequest, recordProtocolMethods, sessionFromRequest, withSessionHeader } from "./analytics.js";
@@ -254,5 +255,21 @@ export default {
       ms: Date.now() - start,
     });
     return resposta;
+  },
+
+  /**
+   * Cron semanal (`triggers.crons` no wrangler.jsonc): renova o catálogo do D1 a partir da UIS
+   * (`src/uis/catalog-refresh.ts`). Falha LANÇA — o D1 fica como estava e a execução aparece como
+   * falha no painel de Cron Triggers da Cloudflare.
+   */
+  async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
+    if (!env.CATALOG_DB) throw new Error("binding CATALOG_DB ausente");
+    try {
+      const r = await refreshCatalog(env.CATALOG_DB);
+      logger.info("catalog_refreshed", { ...r });
+    } catch (err) {
+      logger.error("catalog_refresh_failed", { err: String(err) });
+      throw err;
+    }
   },
 } satisfies ExportedHandler<Env>;
