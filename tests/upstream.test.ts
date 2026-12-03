@@ -366,19 +366,37 @@ describe("retrieval medido pelo servidor inteiro", () => {
     }
   });
 
-  it("catálogo do stdio: os 3 downloads paralelos contam na 1ª busca (requests 3), nunca mais", async () => {
-    const { fn } = stubFetch(ROTAS_DO_CATALOGO);
+  it("catálogo do stdio: cada parte baixa na 1ª busca que precisa dela, nunca mais (a release é comum)", async () => {
+    const { fn, calls } = stubFetch(ROTAS_DO_CATALOGO);
     const client = await conectar(envMemoria());
     try {
       const r1 = await client.callTool({ name: "uis_search_indicators", arguments: { query: "completion rate" } });
       expect(r1.isError).toBeFalsy();
-      expect(retrievalOf(r1)).toEqual({ requests: 3, attempts: 3, anomalies: [], unstable: false });
-      expect(fn).toHaveBeenCalledTimes(3);
+      // Indicadores + release; as geo units (que a busca de indicador não lê) ficam para quem as pedir.
+      expect(retrievalOf(r1)).toEqual({ requests: 2, attempts: 2, anomalies: [], unstable: false });
+      expect(calls.some((c) => c.url.includes("/definitions/geounits"))).toBe(false);
 
       const r2 = await client.callTool({ name: "uis_list_geo_units", arguments: { search: "Brazil" } });
       expect(r2.isError).toBeFalsy();
-      expect(retrievalOf(r2)).toBeNull();
+      expect(retrievalOf(r2)).toEqual({ requests: 1, attempts: 1, anomalies: [], unstable: false });
       expect(fn).toHaveBeenCalledTimes(3);
+
+      const r3 = await client.callTool({ name: "uis_list_geo_units", arguments: { search: "Chile" } });
+      expect(retrievalOf(r3)).toBeNull();
+      expect(fn).toHaveBeenCalledTimes(3);
+    } finally {
+      await client.close();
+    }
+  });
+
+  it("catálogo do stdio: listar países não baixa os ~2 MB de indicadores", async () => {
+    const { calls } = stubFetch(ROTAS_DO_CATALOGO);
+    const client = await conectar(envMemoria());
+    try {
+      const r = await client.callTool({ name: "uis_list_geo_units", arguments: { search: "Brazil" } });
+      expect(r.isError).toBeFalsy();
+      expect(retrievalOf(r)).toEqual({ requests: 2, attempts: 2, anomalies: [], unstable: false });
+      expect(calls.some((c) => c.url.includes("/definitions/indicators"))).toBe(false);
     } finally {
       await client.close();
     }
@@ -412,7 +430,7 @@ describe("retrieval medido pelo servidor inteiro", () => {
     try {
       const s1 = await client.callTool({ name: "search", arguments: { query: "completion rate" } });
       expect(s1.isError).toBeFalsy();
-      expect(retrievalOf(s1)).toEqual({ requests: 3, attempts: 3, anomalies: [], unstable: false });
+      expect(retrievalOf(s1)).toEqual({ requests: 2, attempts: 2, anomalies: [], unstable: false });
 
       const s2 = await client.callTool({ name: "search", arguments: { query: "completion rate" } });
       expect(retrievalOf(s2)).toBeNull();

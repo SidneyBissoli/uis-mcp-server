@@ -365,7 +365,7 @@ Every tool goes through the portfolio's four test layers, built on
    `tests/support/tool-cases.ts` against the real UIS Data API, plus size and ceiling gates (the
    worst case of each tool, also with the maximum `limit`, fits in what the client receives).
 3. **Replay** (`tests/tools/tool-replay.test.ts`, in `npm test`): the same cases offline, against
-   the UIS responses recorded by `npm run fixtures:record` (`tests/fixtures/tools/`, ~570 KB) — red
+   the UIS responses recorded by `npm run fixtures:record` (`tests/fixtures/tools/`, ~340 KB) — red
    here means our code changed.
 4. **Evals**: tool choice (below) and answers — `npm run eval:answers` asks each question in
    `evals/answers.ts` to a real model through `claude -p` against production and checks the facts in

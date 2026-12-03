@@ -108,9 +108,9 @@ commons; aqui só as tabelas e o cliente). A tabela única é `tests/support/too
    `integration.yml` semanal no desktop. ~7 s.
 3. **Reprodução** — `tests/tools/tool-replay.test.ts` (no `npm test`) contra
    `tests/fixtures/tools/<id>.json[.gz]`, escritas SÓ por `npm run fixtures:record [-- <trecho do id>]`
-   (grava só quando o check passa ao vivo). ~570 KB: cada caso que toca o catálogo grava o
-   `/definitions/indicators` inteiro (~77 KB comprimido), inclusive os de geo units — o carregador do
-   stdio baixa os três endpoints juntos. Mutação provada em 03/12 (4 de 4): data MM/DD, aviso de
+   (grava só quando o check passa ao vivo). ~340 KB: caso de indicador grava o
+   `/definitions/indicators` inteiro (~71 KB comprimido); caso de geo unit, só as geo units (~6 KB) —
+   desde a 1.11.1 o catálogo em memória baixa cada parte quando alguém a pede (era ~570 KB). Mutação provada em 03/12 (4 de 4): data MM/DD, aviso de
    país sem linhas calado, busca sem normalizar o hífen, página sem corte.
 4. **Avaliações** — 4a `npm run eval` (API PAGA, só com ordem do dono); 4b `npm run eval:answers`
    (`claude -p` na assinatura, contra a produção; `--only <id>` para parte).
