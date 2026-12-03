@@ -34,6 +34,14 @@ export const UIS_SEARCH_INDICATORS = "uis_search_indicators";
 export const UIS_LIST_GEO_UNITS = "uis_list_geo_units";
 export const UIS_GET_DATA = "uis_get_data";
 
+/**
+ * Página vazia de uma lista que TEM resultados: até a 1.9.0 voltava sem dica (`offset` 500 num
+ * total de 15), e o modelo lia como "nada encontrado" (sonda de 03/12/2026).
+ */
+function paginaAlemDoFim(offset: number, total: number): string {
+  return `offset ${offset} is past the last match (${total} in total) — page from offset 0.`;
+}
+
 export function uisSearchIndicatorsHandler(env: Env) {
   return withToolErrors(
     async (args: {
@@ -81,6 +89,7 @@ export function uisSearchIndicatorsHandler(env: Env) {
                 "statistics are not published by the UIS — use the ILOSTAT sibling server.",
             }
           : {}),
+        ...(result.total > 0 && result.entries.length === 0 ? { hint: paginaAlemDoFim(offset, result.total) } : {}),
       };
       const p = uisProvenance({
         dataset: {
@@ -123,6 +132,15 @@ export function uisListGeoUnitsHandler(env: Env) {
               hint: `Showing ${result.entries.length} of ${result.total} — use search/type to narrow, or page with offset.`,
             }
           : {}),
+        ...(result.total === 0
+          ? {
+              hint:
+                "No geo unit matches. The filter is a substring of the English name (hyphens and case are " +
+                'ignored: "guinea bissau") or an exact code (ISO alpha-3 such as "BRA"; ' +
+                'regional aggregates have codes like "SDG: World") — try part of the name, or drop the type filter.',
+            }
+          : {}),
+        ...(result.total > 0 && result.entries.length === 0 ? { hint: paginaAlemDoFim(offset, result.total) } : {}),
       };
       const p = uisProvenance({
         dataset: { id: "UIS geo units", version: result.releaseVersion, name: "UNESCO UIS list of geo units" },
@@ -218,6 +236,14 @@ export function uisGetDataHandler(env: Env) {
             "Split the indicators into batches.",
         );
       }
+      // Intervalo invertido não é "sem dados": até a 1.9.0 ia à UIS, voltava vazio e a dica mandava
+      // conferir os códigos, que estavam certos (sonda de 03/12/2026).
+      if (args.start_year !== undefined && args.end_year !== undefined && args.start_year > args.end_year) {
+        throw new UisUserError(
+          `Invalid year range: start_year (${args.start_year}) is after end_year (${args.end_year}) — swap them, or pass only one ` +
+            "to leave the other end open.",
+        );
+      }
       const { records, hints, retrievedAt, sourceUrl, release, releaseRetrievedAt, releaseServedFromCache } = await fetchUisData(env, {
         indicators: args.indicators,
         geoUnits: args.geo_units,
@@ -236,6 +262,19 @@ export function uisGetDataHandler(env: Env) {
             "range, or fewer indicators.",
         );
       }
+
+      // Código que EXISTE e não trouxe linha nenhuma, quando outros trouxeram. Até a 1.9.0 sumia
+      // calado: BRA + ARG em 2018–2024 devolvia só o Brasil (a UIS tem CR.1 da Argentina só em 2010),
+      // e o resultado passava por completo (sonda de 03/12/2026). Os inexistentes já têm aviso próprio.
+      const citadoComoInexistente = (code: string): boolean => inexistentes.some((m) => m.endsWith(`, ${code}`));
+      const semLinhas = [
+        ...(args.geo_units ?? [])
+          .filter((g) => !records.some((r) => r.geoUnit === g) && !citadoComoInexistente(g))
+          .map((g) => `No records for geo unit ${g} in this selection — it exists, but the UIS publishes no value for these indicators and years.`),
+        ...args.indicators
+          .filter((i) => !records.some((r) => r.indicatorId === i) && !citadoComoInexistente(i))
+          .map((i) => `No records for indicator ${i} in this selection — it exists, but the UIS publishes no value for these geo units and years.`),
+      ];
 
       const rows = records.map((r) => ({
         indicator: r.indicatorId,
@@ -272,11 +311,14 @@ export function uisGetDataHandler(env: Env) {
           : {}),
         // Caso MISTO: parte dos códigos pedidos não existe, e o resto devolveu
         // dado. Sem esta ressalva o resultado parcial passa por completo.
-        ...(rows.length > 0 && inexistentes.length > 0
+        ...(rows.length > 0 && (inexistentes.length > 0 || semLinhas.length > 0)
           ? {
-              warnings: inexistentes.map(
-                (m) => `${m} (reported by the UIS API — the rows below cover only the codes that exist)`,
-              ),
+              warnings: [
+                ...inexistentes.map(
+                  (m) => `${m} (reported by the UIS API — the rows below cover only the codes that exist)`,
+                ),
+                ...semLinhas,
+              ],
             }
           : {}),
       };

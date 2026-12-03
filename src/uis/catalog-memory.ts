@@ -36,7 +36,7 @@ import {
   type UisIndicatorSearchResult,
   type UisTheme,
 } from "./catalog.js";
-import { expandQuery, matchesTerm, vocabularyNotes } from "./vocabulary.js";
+import { expandQuery, matchesTerm, normalizeName, vocabularyNotes } from "./vocabulary.js";
 
 /** A forma do `/definitions/indicators` que o seed lê (só os campos usados). */
 interface RawIndicator {
@@ -101,7 +101,7 @@ export function indicatorRowsFromDefinitions(raw: unknown): UisIndicatorMemoryRo
         group_id: null,
         group_name: null,
         codeLc: ind.indicatorCode.toLowerCase(),
-        nameLc: ind.name.toLowerCase(),
+        nameLc: normalizeName(ind.name),
       };
     });
 }
@@ -111,7 +111,7 @@ export function geoUnitRowsFromDefinitions(raw: unknown): UisGeoUnitMemoryRow[] 
   const list = (Array.isArray(raw) ? raw : []) as RawGeoUnit[];
   return list
     .filter((g) => typeof g?.id === "string" && typeof g.name === "string")
-    .map((g) => ({ id: g.id, name: g.name, type: g.type, nameLc: g.name.toLowerCase() }));
+    .map((g) => ({ id: g.id, name: g.name, type: g.type, nameLc: normalizeName(g.name) }));
 }
 
 /** Ordem BINARY do SQLite (`ORDER BY code` / `ORDER BY name`): por code point, não por locale. */
@@ -165,7 +165,7 @@ export function searchGeoUnitRows(
   limit: number,
   offset: number,
 ): { entries: UisGeoUnitEntry[]; total: number } {
-  const needle = search ? search.toLowerCase().replace(/[%_]/g, "") : null;
+  const needle = search ? normalizeName(search).replace(/[%_]/g, "") : null;
   const idExact = search ? search.toUpperCase() : null;
   const matching = rows
     .filter((r) => (!type || r.type === type) && (needle === null || r.nameLc.includes(needle) || r.id === idExact))

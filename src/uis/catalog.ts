@@ -14,7 +14,16 @@
 import { UisUserError } from "./api.js";
 import type { Env } from "../types.js";
 import { UIS_BASE } from "./api.js";
-import { expandQuery, vocabularyNotes } from "./vocabulary.js";
+import { expandQuery, normalizeName, vocabularyNotes } from "./vocabulary.js";
+
+/**
+ * `name_lc` como a consulta o vê: hífen e travessão viram espaço. A consulta já chega assim
+ * (`queryTerms` do `@sbissoli/mcp-search`: "pre-primary" vira a frase "pre primary"), mas o D1
+ * guardava o nome só em minúsculas — e `pre-primary`, `out-of-school` e `Guinea Bissau` davam ZERO
+ * (sonda de 03/12/2026; 1.466 dos 5.302 nomes de indicador têm hífen). Normalizar na CONSULTA vale
+ * já, sem regravar o D1; o seed grava `name_lc` normalizado, e esta troca fica inócua sobre ele.
+ */
+const NAME_LC = "replace(replace(name_lc, '-', ' '), '–', ' ')";
 
 export const UIS_THEMES = ["EDUCATION", "SCIENCE_TECHNOLOGY_INNOVATION", "CULTURE", "DEMOGRAPHIC_SOCIOECONOMIC"] as const;
 export type UisTheme = (typeof UIS_THEMES)[number];
@@ -119,7 +128,7 @@ function termToSql(patterns: readonly string[], params: string[]): string {
     const inicio = params.length - 1;
     const apos = params.length;
     return [
-      `name_lc GLOB ?${inicio} OR name_lc GLOB ?${apos} ` +
+      `${NAME_LC} GLOB ?${inicio} OR ${NAME_LC} GLOB ?${apos} ` +
         `OR code_lc GLOB ?${inicio} OR code_lc GLOB ?${apos}`,
     ];
   });
@@ -234,8 +243,11 @@ export async function searchUisGeoUnits(
   const conds: string[] = [];
   const params: string[] = [];
   if (search) {
-    params.push(`%${search.toLowerCase().replace(/[%_]/g, "")}%`);
-    conds.push(`(name_lc LIKE ?${params.length} OR id = ?${params.length + 1})`);
+    // Duas grafias do texto: a normalizada (sem acento — casa o `name_lc` que o seed grava desde a
+    // 1.9.1) e a só minúscula com hífen como espaço (casa o `name_lc` antigo, com acento: "côte").
+    params.push(`%${normalizeName(search).replace(/[%_]/g, "")}%`);
+    params.push(`%${search.toLowerCase().replace(/[-–]/g, " ").replace(/[%_]/g, "")}%`);
+    conds.push(`(${NAME_LC} LIKE ?${params.length - 1} OR ${NAME_LC} LIKE ?${params.length} OR id = ?${params.length + 1})`);
     params.push(search.toUpperCase());
   }
   if (type) {
