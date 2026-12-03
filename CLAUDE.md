@@ -52,8 +52,8 @@ HTTP, JSON-RPC) é defeito do deploy e nunca sonda. `SMOKE_SONDA_RELEASE` /
 sem o dono pedir a rodada; sem `ANTHROPIC_API_KEY` o script só imprime instruções e sai
 com 0 (`evals/run.ts`). O sinal offline das 22 fixtures roda dentro do `npm test`.
 
-Seed do catálogo (D1), uma vez por release de dados da UIS (2–3 por ano; README,
-"Notes for operators"):
+Seed do catálogo (D1) — só para D1 local ou primeiro deploy; em produção o cron semanal renova
+(`src/uis/catalog-refresh.ts`, ver "Pontos que mordem"):
 
 ```bash
 npm run seed:sql    # = node scripts/seed-uis-catalog.mjs → scripts/seed-uis-catalog.sql
@@ -180,9 +180,12 @@ O deploy do Worker não depende da tag: sai no push em `main` (caminhos acima).
   `enrollment`, `spending`, `preschool` (a UIS escreve `enrolment`, `expenditure`,
   `pre-primary`); medido no catálogo de 5.063 indicadores em 16/09/2026
   (`src/uis/vocabulary.ts`).
-- **O catálogo envelhece; os dados não.** Consultas de dados seguem a release padrão sozinhas;
-  o catálogo só muda com o seed manual. O smoke de produção imprime a release corrente: se
-  diferir da do seed, re-semear (README).
+- **O catálogo envelhece; os dados não — por isso há cron.** Consultas de dados seguem a release
+  padrão sozinhas; o catálogo só mudava com o seed manual e ficou de 03/09 a 03/12/2026 parado
+  (~240 indicadores invisíveis à busca). Desde então o `scheduled` (`src/uis/catalog-refresh.ts`,
+  segunda 07:00 UTC) o renova pelo `@sbissoli/mcp-catalog`: guarda de tamanho e troca numa
+  transação. Falha = catálogo antigo mantido, execução vermelha no painel de Cron Triggers. O seed
+  fica para D1 local e primeiro deploy.
 - **Medir o mcpscore localmente engana:** em `wrangler dev` não há `CF-Connecting-IP`, todas as
   requisições caem no mesmo balde e o burst de 20 (`RATE_LIMIT.clientBurst`) estoura — o
   auditor lê como regra de segurança reprovada; e o TLS não se aplica a `http://localhost`

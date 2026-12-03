@@ -339,10 +339,12 @@ node scripts/smoke-mcp.mjs      # smoke test against production (initialize → 
 
 Notes for operators:
 
-- **Catalogue refresh** is manual, once per UIS data release (no cron). The production smoke
-  prints the current Data API release; when it differs from the seed's release, re-seed with the
-  three commands above. Data queries follow the default release on their own, so only the
-  catalogue can age — and its age is exposed in provenance.
+- **Catalogue refresh** runs on a weekly cron (Monday 07:00 UTC, `src/uis/catalog-refresh.ts`): the
+  Worker downloads the same four official answers as the seed and swaps the D1 catalogue in one
+  transaction, refusing a source answer that is too small (`@sbissoli/mcp-catalog`) — a failed run
+  keeps the old catalogue and shows as failed in the Cloudflare Cron Triggers panel. The seed above
+  remains for a local D1 or a first deploy. Data queries follow the default release on their own,
+  and the catalogue's age is exposed in provenance.
 - The UIS Data API accepts Node's `fetch` as is (no header workaround needed, unlike the ILO
   gateway).
 - Optional Bearer auth (`wrangler secret put API_KEY`); token-bucket rate limit per IP.
