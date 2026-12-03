@@ -360,7 +360,7 @@ Toda tool passa pelas quatro camadas de teste do portfólio, sobre o
    (o pior caso de cada tool, também com o `limit` máximo, cabe no que o cliente recebe).
 3. **Reprodução** (`tests/tools/tool-replay.test.ts`, no `npm test`): os mesmos casos sem rede,
    contra as respostas da UIS gravadas por `npm run fixtures:record` (`tests/fixtures/tools/`,
-   ~570 KB) — vermelho aqui = o nosso código mudou.
+   ~340 KB) — vermelho aqui = o nosso código mudou.
 4. **Avaliações**: escolha de tool (abaixo) e respostas — `npm run eval:answers` faz cada pergunta de
    `evals/answers.ts` a um modelo real pelo `claude -p` contra a produção e confere os fatos na
    resposta final. Rodada de 03/12/2026 (Sonnet): **5/5** — `evals/results/answers-2026-12-03.md`.

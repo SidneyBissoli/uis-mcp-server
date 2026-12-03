@@ -8,6 +8,17 @@ Registry; a superfície de cada versão está em `baselines/`.
 
 ## [Unreleased]
 
+## [1.11.1] — 2026-12-03
+
+### Changed
+
+- **Catálogo do stdio baixado por parte.** A primeira busca baixava indicadores, geo units e release
+  juntos: listar países custava os ~2 MB de `/definitions/indicators` (medido em 03/12/2026: 2.008.271
+  bytes, contra 39.992 das geo units). Agora cada parte baixa na primeira busca que precisa dela, e a
+  release é comum às duas; falha ou resposta minguada de uma parte não prende as outras. As gravações
+  da camada 3 caíram de ~574 KB para ~336 KB (as de geo unit, de 77 KB para 6 KB). Só o canal stdio
+  muda; o Worker lê o D1.
+
 ## [1.11.0] — 2026-12-03
 
 ### Changed

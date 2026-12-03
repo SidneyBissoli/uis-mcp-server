@@ -188,39 +188,89 @@ export function searchGeoUnitRows(
   };
 }
 
-interface Loaded {
-  indicators: UisIndicatorMemoryRow[];
-  geounits: UisGeoUnitMemoryRow[];
+/**
+ * As três partes do catálogo, cada uma baixada só quando alguma busca precisa dela. Até a 1.11.0 a
+ * primeira busca baixava as três juntas: listar países custava os ~2 MB de `/definitions/indicators`
+ * (medido em 03/12/2026: 2.008.271 bytes, contra 39.992 das geo units) — e cada gravação de teste de
+ * geo unit carregava o catálogo de indicadores inteiro.
+ */
+export interface UisCatalogParts {
+  indicators(): Promise<unknown>;
+  geounits(): Promise<unknown>;
+  release(): Promise<unknown>;
+}
+
+interface Parte<T> {
+  rows: T;
   retrievedAt: string;
-  releaseVersion: string | null;
 }
 
 export class InMemoryUisCatalog {
-  private loaded: Promise<Loaded> | null = null;
+  private readonly parts: UisCatalogParts;
+  private readonly memo = new Map<string, Promise<unknown>>();
 
-  constructor(private readonly loader: () => Promise<UisCatalogSnapshot> = defaultLoader) {}
-
-  private load(): Promise<Loaded> {
-    this.loaded ??= this.loader().then((snap) => {
-      const indicators = indicatorRowsFromDefinitions(snap.indicators);
-      const geounits = geoUnitRowsFromDefinitions(snap.geounits);
-      // Os mesmos pisos do seed: catálogo minguado é sinal de resposta errada,
-      // não de UNESCO com poucos indicadores.
-      if (indicators.length < 1000) throw new Error(`catálogo suspeito: só ${indicators.length} indicadores`);
-      if (geounits.length < 100) throw new Error(`geo units suspeitos: só ${geounits.length}`);
-      const version = (snap.release as { version?: unknown } | null)?.version;
-      return {
-        indicators,
-        geounits,
-        retrievedAt: nowIso(),
-        releaseVersion: typeof version === "string" ? version : null,
+  /**
+   * `loader` em uma função só (a forma antiga, usada nos testes) continua aceito: as três partes
+   * saem do mesmo snapshot, baixado uma vez.
+   */
+  constructor(loader: (() => Promise<UisCatalogSnapshot>) | UisCatalogParts = defaultParts) {
+    if (typeof loader === "function") {
+      const snap = (): Promise<UisCatalogSnapshot> => this.lazy("snapshot", loader);
+      this.parts = {
+        indicators: async () => (await snap()).indicators,
+        geounits: async () => (await snap()).geounits,
+        release: async () => (await snap()).release,
       };
+    } else {
+      this.parts = loader;
+    }
+  }
+
+  /** Uma vez por processo; falha no download não fica presa: a próxima busca tenta de novo. */
+  private lazy<T>(chave: string, fn: () => Promise<T>): Promise<T> {
+    let p = this.memo.get(chave) as Promise<T> | undefined;
+    if (!p) {
+      p = fn();
+      this.memo.set(chave, p);
+      p.catch(() => {
+        this.memo.delete(chave);
+        // Na forma de uma função só, parte recusada pelo piso descarta o snapshot inteiro: senão a
+        // próxima busca reusaria o mesmo download minguado.
+        if (chave !== "snapshot") this.memo.delete("snapshot");
+      });
+    }
+    return p;
+  }
+
+  private releaseVersion(): Promise<string | null> {
+    return this.lazy("release", async () => {
+      const version = ((await this.parts.release()) as { version?: unknown } | null)?.version;
+      return typeof version === "string" ? version : null;
     });
-    // Falha no download não fica presa: a próxima busca tenta de novo.
-    this.loaded.catch(() => {
-      this.loaded = null;
+  }
+
+  // Os mesmos pisos do seed: catálogo minguado é sinal de resposta errada, não de UNESCO com poucos
+  // indicadores.
+  private indicators(): Promise<Parte<UisIndicatorMemoryRow[]>> {
+    return this.lazy("indicators", async () => {
+      const rows = indicatorRowsFromDefinitions(await this.parts.indicators());
+      if (rows.length < 1000) throw new Error(`catálogo suspeito: só ${rows.length} indicadores`);
+      return { rows, retrievedAt: nowIso() };
     });
-    return this.loaded;
+  }
+
+  private geounits(): Promise<Parte<UisGeoUnitMemoryRow[]>> {
+    return this.lazy("geounits", async () => {
+      const rows = geoUnitRowsFromDefinitions(await this.parts.geounits());
+      if (rows.length < 100) throw new Error(`geo units suspeitos: só ${rows.length}`);
+      return { rows, retrievedAt: nowIso() };
+    });
+  }
+
+  /** Os indicadores e a release, em paralelo — o que as buscas de indicador e o Deep Research leem. */
+  private async load(): Promise<{ indicators: UisIndicatorMemoryRow[]; retrievedAt: string; releaseVersion: string | null }> {
+    const [ind, releaseVersion] = await Promise.all([this.indicators(), this.releaseVersion()]);
+    return { indicators: ind.rows, retrievedAt: ind.retrievedAt, releaseVersion };
   }
 
   async search(query: string, theme: UisTheme | undefined, limit: number, offset = 0): Promise<UisIndicatorSearchResult> {
@@ -250,10 +300,10 @@ export class InMemoryUisCatalog {
     limit: number,
     offset = 0,
   ): Promise<UisGeoUnitSearchResult> {
-    const { geounits, retrievedAt, releaseVersion } = await this.load();
+    const [geo, releaseVersion] = await Promise.all([this.geounits(), this.releaseVersion()]);
     return {
-      ...searchGeoUnitRows(geounits, search, type, limit, offset),
-      retrievedAt,
+      ...searchGeoUnitRows(geo.rows, search, type, limit, offset),
+      retrievedAt: geo.retrievedAt,
       releaseVersion,
       sourceUrl: UIS_GEOUNITS_SOURCE_URL,
     };
@@ -274,11 +324,8 @@ async function getJson(url: string): Promise<unknown> {
   }
 }
 
-async function defaultLoader(): Promise<UisCatalogSnapshot> {
-  const [indicators, geounits, release] = await Promise.all([
-    getJson(UIS_CATALOG_SOURCE_URL),
-    getJson(UIS_GEOUNITS_SOURCE_URL),
-    getJson(`${UIS_BASE}/versions/default`),
-  ]);
-  return { indicators, geounits, release };
-}
+const defaultParts: UisCatalogParts = {
+  indicators: () => getJson(UIS_CATALOG_SOURCE_URL),
+  geounits: () => getJson(UIS_GEOUNITS_SOURCE_URL),
+  release: () => getJson(`${UIS_BASE}/versions/default`),
+};
