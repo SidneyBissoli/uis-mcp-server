@@ -8,8 +8,35 @@ Registry; a superfície de cada versão está em `baselines/`.
 
 ## [Unreleased]
 
+## [1.11.0] — 2026-12-03
+
+### Changed
+
+- **`uis_get_data` pagina: até 200 registros por chamada (padrão 100), com `total_rows`, `has_more`,
+  `next_offset` e `offset`**, em ordem estável (indicador na ordem pedida, geo unit, ano). Achado pelo
+  portão de teto da camada ao vivo (03/12/2026): a tool devolvia a seleção inteira de até 5.000
+  registros — 4.685 registros (4 indicadores, todos os países, 2017–2024) eram 870 mil caracteres,
+  1,45 milhão com `include_footnotes`, onze a dezoito vezes os ~80 mil que o Claude Code repassa; o
+  modelo lia uma fração cortada sem aviso. Seleção acima de 5.000 continua recusada com a contagem.
+  Superfície nova (parâmetros e campos), daí a minor.
+
+### Fixed
+
+- **`last_data_update` era lido como MM/DD/AAAA; a UIS publica DD/MM/AAAA.** Medido na fonte em
+  03/12/2026: 12 indicadores trazem "24/11/2026" (não há mês 24) e "12/11/2026" é a "November 2026 Data
+  Release" — que o servidor servia como 2026-12-11, uma data no futuro (e "24/11/2026" como
+  "2026-24-11"). `isoDateFromUis` lê DD/MM e devolve null para data que não existe; seed e cron usam a
+  mesma regra, então o D1 se corrige na próxima renovação do cron.
+
 ### Added
 
+- **Testes em quatro camadas** (plano do portfólio, sobre o `@sbissoli/mcp-tool-tests` 0.5.0 e o
+  `@sbissoli/mcp-evals` 0.4.0): guarda de cobertura derivada do `tools/list`; 10 casos com conteúdo
+  conferido (`tests/support/tool-cases.ts`) ao vivo (`integration.yml`, semanal) e em reprodução no
+  `npm test` contra as respostas gravadas da UIS (`npm run fixtures:record`, ~570 KB); portões de
+  tamanho e de teto ao vivo; perguntas de resposta (`npm run eval:answers`, `claude -p` contra a
+  produção). Mutação provada: data MM/DD, aviso de país sem linhas calado, hífen sem normalizar e
+  página sem corte reprovam a reprodução.
 - **Cron semanal de renovação do catálogo D1** (segunda 07:00 UTC, `scheduled` em `src/index.ts`,
   `src/uis/catalog-refresh.ts`). O catálogo só mudava com o seed manual e estava parado desde
   03/09/2026 (release 20260507): a UIS publicava 5.302 indicadores e 467 geo units contra ~5.060 e

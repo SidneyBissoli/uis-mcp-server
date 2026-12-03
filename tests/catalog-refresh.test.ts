@@ -72,7 +72,7 @@ describe("linhasDoCatalogo", () => {
     expect(l.indicadores).toHaveLength(1000);
     expect(l.indicadores[0]).toEqual([
       "NER.02.CP", "Net enrolment rate, pre-primary, both sexes (%)", "ner.02.cp",
-      "net enrolment rate, pre primary, both sexes (%)", "EDUCATION", "2026-02-09", 10, 2000, 2025, "NATIONAL",
+      "net enrolment rate, pre primary, both sexes (%)", "EDUCATION", "2026-09-02", 10, 2000, 2025, "NATIONAL",
       "UIS-SDG4Monitoring", "IG-0", "Grupo 0",
     ]);
     expect(l.indicadores[1]![10]).toBe("UIS-EducationOPRI"); // X.0: subindicador, tag do grupo

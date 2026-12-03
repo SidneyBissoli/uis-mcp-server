@@ -82,10 +82,14 @@ if (semFramework.length) {
 
 const q = (s) => (s === null || s === undefined ? "NULL" : `'${String(s).replace(/'/g, "''")}'`);
 const n = (v) => (Number.isFinite(v) ? String(v) : "NULL");
-// lastDataUpdate vem em MM/DD/YYYY (ex.: "02/09/2026" = 9 de fevereiro) → ISO.
-const isoDate = (mdY) => {
-  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(mdY ?? "");
-  return m ? `${m[3]}-${m[1]}-${m[2]}` : null;
+// lastDataUpdate vem em DD/MM/YYYY (medido em 03/12/2026: "24/11/2026"; até a 1.10.0 lia MM/DD) → ISO;
+// a mesma regra de isoDateFromUis (src/uis/catalog-memory.ts), que o cron usa.
+const isoDate = (dmY) => {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(dmY ?? "");
+  if (!m) return null;
+  const iso = `${m[3]}-${m[2]}-${m[1]}`;
+  const d = new Date(`${iso}T00:00:00Z`);
+  return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== iso ? null : iso;
 };
 
 const lines = [

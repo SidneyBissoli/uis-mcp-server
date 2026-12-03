@@ -1,0 +1,110 @@
+{
+  "caso": "data-cr1-bra-2015-2020",
+  "tool": "uis_get_data",
+  "args": {
+    "indicators": [
+      "CR.1"
+    ],
+    "geo_units": [
+      "BRA"
+    ],
+    "start_year": 2015,
+    "end_year": 2020
+  },
+  "gravadoEm": "2026-12-03T12:23:37.300Z",
+  "interacoes": [
+    {
+      "metodo": "GET",
+      "url": "https://api.uis.unesco.org/api/public/versions/default",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "json": {
+        "version": "20261125-0771d5ca",
+        "publicationDate": "2026-11-25T22:02:15.296Z",
+        "description": "string",
+        "themeDataStatus": [
+          {
+            "theme": "EDUCATION",
+            "lastUpdate": "12/11/2026",
+            "description": "November 2026 Data Release"
+          },
+          {
+            "theme": "SCIENCE_TECHNOLOGY_INNOVATION",
+            "lastUpdate": "24/11/2026",
+            "description": "November 2026 Data Release"
+          },
+          {
+            "theme": "CULTURE",
+            "lastUpdate": "02/09/2026",
+            "description": "November 2026 Data Release"
+          },
+          {
+            "theme": "DEMOGRAPHIC_SOCIOECONOMIC",
+            "lastUpdate": "12/11/2026",
+            "description": "November 2026 Data Release"
+          }
+        ]
+      }
+    },
+    {
+      "metodo": "GET",
+      "url": "https://api.uis.unesco.org/api/public/data/indicators?indicator=CR.1&geoUnit=BRA&start=2015&end=2020&version=20261125-0771d5ca",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "json": {
+        "hints": [],
+        "records": [
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "BRA",
+            "year": 2015,
+            "value": 93.19999694824219,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "BRA",
+            "year": 2016,
+            "value": 93.69999694824219,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "BRA",
+            "year": 2017,
+            "value": 94.69999694824219,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "BRA",
+            "year": 2018,
+            "value": 95.0999984741211,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "BRA",
+            "year": 2019,
+            "value": 95.69999694824219,
+            "magnitude": null,
+            "qualifier": null
+          },
+          {
+            "indicatorId": "CR.1",
+            "geoUnit": "BRA",
+            "year": 2020,
+            "value": 96.30000305175781,
+            "magnitude": null,
+            "qualifier": null
+          }
+        ],
+        "indicatorMetadata": []
+      }
+    }
+  ]
+}

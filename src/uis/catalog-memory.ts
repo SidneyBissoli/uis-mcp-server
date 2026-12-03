@@ -73,10 +73,20 @@ export interface UisGeoUnitMemoryRow extends UisGeoUnitEntry {
   nameLc: string;
 }
 
-/** `lastDataUpdate` vem em MM/DD/YYYY (ex.: "02/09/2026" = 9 de fevereiro) → ISO, como no seed. */
-export function isoDateFromUs(mdY: string | null | undefined): string | null {
-  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(mdY ?? "");
-  return m ? `${m[3]}-${m[1]}-${m[2]}` : null;
+/**
+ * `lastDataUpdate` vem em DD/MM/YYYY → ISO, como no seed e no cron. Até a 1.10.0 lia MM/DD: medido na
+ * fonte em 03/12/2026, 12 indicadores trazem "24/11/2026" (não há mês 24) e a descrição do campo é
+ * "November 2026 Data Release" para "12/11/2026" — que a leitura antiga servia como 2026-12-11, uma data
+ * no futuro (e "24/11/2026" como "2026-24-11"). Fora de faixa → null, nunca uma data inventada.
+ */
+export function isoDateFromUis(dmY: string | null | undefined): string | null {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(dmY ?? "");
+  if (!m) return null;
+  const [, dd, mm, yyyy] = m;
+  const iso = `${yyyy}-${mm}-${dd}`;
+  const d = new Date(`${iso}T00:00:00Z`);
+  // Date rola 31/02 para março: a ida e volta pela ISO recusa o dia que não existe.
+  return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== iso ? null : iso;
 }
 
 const finiteOrNull = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
@@ -92,7 +102,7 @@ export function indicatorRowsFromDefinitions(raw: unknown): UisIndicatorMemoryRo
         code: ind.indicatorCode,
         name: ind.name,
         theme: ind.theme,
-        last_data_update: isoDateFromUs(ind.lastDataUpdate),
+        last_data_update: isoDateFromUis(ind.lastDataUpdate),
         record_count: finiteOrNull(da.totalRecordCount),
         year_min: finiteOrNull(da.timeLine?.min),
         year_max: finiteOrNull(da.timeLine?.max),

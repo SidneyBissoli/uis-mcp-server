@@ -228,6 +228,8 @@ export function uisGetDataHandler(env: Env) {
       start_year?: number | undefined;
       end_year?: number | undefined;
       include_footnotes?: boolean | undefined;
+      limit?: number | undefined;
+      offset?: number | undefined;
       provenance_mode?: "concise" | "detailed" | undefined;
     }) => {
       if (args.indicators.length > UIS_LIMITS.maxIndicatorsPerCall) {
@@ -276,7 +278,23 @@ export function uisGetDataHandler(env: Env) {
           .map((i) => `No records for indicator ${i} in this selection — it exists, but the UIS publishes no value for these geo units and years.`),
       ];
 
-      const rows = records.map((r) => ({
+      // Ordem estável (indicador na ordem pedida, geo unit, ano) — paginar exige que a página 2 seja a
+      // continuação da 1 em toda chamada; a ordem da UIS não é contrato.
+      const ordemDoIndicador = new Map(args.indicators.map((c, i) => [c, i]));
+      const ordenados = [...records].sort(
+        (a, b) =>
+          (ordemDoIndicador.get(a.indicatorId) ?? 1e9) - (ordemDoIndicador.get(b.indicatorId) ?? 1e9) ||
+          a.indicatorId.localeCompare(b.indicatorId) ||
+          a.geoUnit.localeCompare(b.geoUnit) ||
+          a.year - b.year,
+      );
+      const limit = args.limit ?? UIS_LIMITS.rowsDefault;
+      const offset = args.offset ?? 0;
+      const pagina = ordenados.slice(offset, offset + limit);
+      const total = ordenados.length;
+      const temMais = offset + pagina.length < total;
+
+      const rows = pagina.map((r) => ({
         indicator: r.indicatorId,
         geo_unit: r.geoUnit,
         year: r.year,
@@ -291,7 +309,11 @@ export function uisGetDataHandler(env: Env) {
 
       const data = {
         columns: ["indicator", "geo_unit", "year", "value"],
+        total_rows: total,
         rows_count: rows.length,
+        offset,
+        has_more: temMais,
+        ...(temMais ? { next_offset: offset + rows.length } : {}),
         rows,
         // A dica é da FONTE quando a fonte tem uma. Até 24/09/2026 saía sempre a
         // mesma frase genérica, e para código inexistente ela dizia o oposto do
@@ -299,7 +321,15 @@ export function uisGetDataHandler(env: Env) {
         // aqui — `fetchUisData` lança —, então o que sobra é ausência de
         // cobertura, e a dica da fonte (HINT::004) ainda traz o intervalo
         // disponível do indicador, que a nossa nunca teve.
-        ...(rows.length === 0
+        ...(total > 0 && rows.length === 0 ? { hint: paginaAlemDoFim(offset, total) } : {}),
+        ...(temMais
+          ? {
+              hint:
+                `Showing ${rows.length} of ${total} records — page with offset (next_offset), or narrow the ` +
+                "selection: specific geo_units, a shorter start_year/end_year range, or fewer indicators.",
+            }
+          : {}),
+        ...(total === 0
           ? {
               hint:
                 dicasDaFonte.length > 0
@@ -340,7 +370,7 @@ export function uisGetDataHandler(env: Env) {
         dataVintage: vintage,
         retrievedAt,
         sourceUrl,
-        notices: noticesFromUisRecords(records),
+        notices: noticesFromUisRecords(pagina),
         parts: [
           {
             fields: ["data_vintage", "dataset.version"],
@@ -461,8 +491,10 @@ export function registerUisTools(server: McpServer, env: Env, record: RecordUsag
         "indicator codes (from uis_search_indicators, up to 25), geo unit codes (from " +
         "uis_list_geo_units) and year range. Set include_footnotes for per-record source notes. " +
         "Returns raw UIS records only — it does not aggregate, convert or otherwise transform " +
-        "values; ILO labour statistics live in the sibling ILOSTAT MCP server. Broad queries " +
-        "are rejected with the record count — narrow by geo unit or years. A code that does not " +
+        "values; ILO labour statistics live in the sibling ILOSTAT MCP server. " +
+        `Returns at most ${UIS_LIMITS.rowsMax} records per call (default ${UIS_LIMITS.rowsDefault}), ordered by ` +
+        "indicator, geo unit and year: page with offset (total_rows, has_more, next_offset). Selections above " +
+        `${UIS_LIMITS.maxRecordsPerResponse.toLocaleString("en-US")} records are rejected with the count — narrow by geo unit or years. A code that does not ` +
         "exist is an error carrying the UIS API's own wording, never an empty result: zero rows " +
         "means the codes are real and the selection has no data, and the hint then relays what " +
         "the UIS reported (including the indicator's available year range). When only SOME of the " +
@@ -488,11 +520,23 @@ export function registerUisTools(server: McpServer, env: Env, record: RecordUsag
         start_year: z.number().int().min(1900).max(2100).optional().describe("First year, e.g. 2015"),
         end_year: z.number().int().min(1900).max(2100).optional().describe("Last year, e.g. 2024"),
         include_footnotes: z.boolean().optional().describe("Include per-record footnotes (source notes); default false"),
+        limit: z
+          .number()
+          .int()
+          .min(1)
+          .max(UIS_LIMITS.rowsMax)
+          .optional()
+          .describe(`Maximum records returned (default ${UIS_LIMITS.rowsDefault}, max ${UIS_LIMITS.rowsMax}); total_rows says how many the selection has`),
+        offset: z.number().int().min(0).optional().describe("Records to skip, for pagination (default 0)"),
         provenance_mode: PROVENANCE_MODE_SCHEMA,
       }).strict(),
       outputSchema: z.looseObject({
         columns: z.array(z.string()).describe("Core fields of each row, in reading order"),
-        rows_count: z.number().describe("Number of records returned"),
+        total_rows: z.number().describe("Records in the whole selection, before paging"),
+        rows_count: z.number().describe("Records returned in this page"),
+        offset: z.number().describe("Records skipped before this page"),
+        has_more: z.boolean().describe("True when more records remain after this page"),
+        next_offset: z.number().optional().describe("Offset for the next page; present only when has_more is true"),
         rows: z.array(
           z.looseObject({
             indicator: z.string(),

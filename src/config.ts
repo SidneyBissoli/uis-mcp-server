@@ -13,7 +13,7 @@ export const SERVER_CONFIG = {
   /** Nome curto do servidor (handshake MCP, /status, landing). */
   name: "uis-mcp-server",
   /** Versão do servidor — manter em sincronia com package.json. */
-  version: "1.10.0",
+  version: "1.11.0",
   /** Título de exibição (clientes MCP mostram ao usuário). */
   title: "UNESCO UIS Education Statistics MCP",
   /**
@@ -123,6 +123,16 @@ export const UIS_LIMITS = {
    * completo viola o contrato anti-alucinação). Reavaliar com uso real.
    */
   maxRecordsPerResponse: 5000,
+  /**
+   * Linhas por página de uis_get_data (padrão e máximo). Medido ao vivo em 03/12/2026: o texto da
+   * resposta (o JSON indentado do mcp-provenance) dá ~175 caracteres por linha sem notas e ~310 com
+   * `include_footnotes`; 4.685 registros (4 indicadores, todos os países, 2017–2024) eram 870 mil
+   * caracteres — 1,45 milhão com notas —, onze a dezoito vezes os ~80 mil que o Claude Code repassa
+   * (`LIMITE_RESPOSTA_CARACTERES` do mcp-tool-tests). O modelo recebia uma fração cortada sem aviso.
+   * 200 linhas com notas ≈ 62 mil.
+   */
+  rowsDefault: 100,
+  rowsMax: 200,
   /** TTL do cache KV da release corrente (/versions/default — fonte do data_vintage). */
   releaseTtlSeconds: 24 * 3600,
 } as const;

@@ -4,7 +4,7 @@ import {
   geoUnitRowsFromDefinitions,
   indicatorRowsFromDefinitions,
   InMemoryUisCatalog,
-  isoDateFromUs,
+  isoDateFromUis,
   searchGeoUnitRows,
   searchIndicatorRows,
 } from "../src/uis/catalog-memory.js";
@@ -46,14 +46,22 @@ const GEOUNITS = [
 describe("catálogo em memória (runtime stdio)", () => {
   const rows = indicatorRowsFromDefinitions(INDICATORS);
 
-  it("mapeia as colunas como o seed do D1 (data US → ISO, contagens, anos, geo_types; Data Browser nulo)", () => {
-    expect(isoDateFromUs("02/09/2026")).toBe("2026-02-09");
-    expect(isoDateFromUs("2026-02-09")).toBeNull();
+  it("a data da UIS é DD/MM/YYYY (fonte medida em 03/12/2026: \"24/11/2026\", \"November 2026 Data Release\")", () => {
+    expect(isoDateFromUis("12/11/2026")).toBe("2026-11-12");
+    expect(isoDateFromUis("24/11/2026")).toBe("2026-11-24");
+    expect(isoDateFromUis("02/09/2026")).toBe("2026-09-02");
+    expect(isoDateFromUis("11/24/2026")).toBeNull(); // mês 24 não existe — a leitura MM/DD antiga
+    expect(isoDateFromUis("31/02/2026")).toBeNull(); // dia que não existe não rola para março
+    expect(isoDateFromUis("2026-02-09")).toBeNull();
+    expect(isoDateFromUis(null)).toBeNull();
+  });
+
+  it("mapeia as colunas como o seed do D1 (data DD/MM → ISO, contagens, anos, geo_types; Data Browser nulo)", () => {
     expect(rows[0]).toEqual({
       code: "CR.1",
       name: "Completion rate, primary education, both sexes (%)",
       theme: "EDUCATION",
-      last_data_update: "2026-02-09",
+      last_data_update: "2026-09-02",
       record_count: 3000,
       year_min: 2000,
       year_max: 2024,
