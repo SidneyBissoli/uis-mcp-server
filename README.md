@@ -52,9 +52,8 @@ Three of them — enrolment, literacy and education spending — run against the
 the tool calls and what came back: [uis.sidneybissoli.com/examples](https://uis.sidneybissoli.com/examples).
 
 **Ask in your words, not UNESCO's.** The UIS is worded in British statistical English, and the
-catalogue is matched on the indicator name — so the everyday or US word used to return *nothing
-at all*. Measured over the 5,063 indicators of the official catalogue (2026-09-16), and fixed
-since 0.3.0: the search expands the term to the source's wording (OR within a term, AND across
+catalogue is matched on the indicator name, where the everyday or US word often does not appear.
+The search therefore expands the term to the source's wording (OR within a term, AND across
 terms — it only adds recall) and **says** it translated, in `vocabulary_notes`; a zero result
 comes with a `hint` on what to try next. The same table feeds the `search` index (Deep Research).
 
@@ -242,7 +241,7 @@ Every response carries the portfolio's **provenance block**
 ([`@sbissoli/mcp-provenance`](https://www.npmjs.com/package/@sbissoli/mcp-provenance), modes
 `concise`/`detailed` via the `provenance_mode` parameter) on three channels:
 `structuredContent`, namespaced `_meta` (`com.sidneybissoli.uis/*`) and a text footer.
-Since 1.1.0 the block includes `retrieval`, the origin diagnostic of the call — how many
+The block includes `retrieval`, the origin diagnostic of the call — how many
 requests went to the Data API, how many attempts they took, which anomalies were overcome and
 whether the answer is `unstable` — measured by the portfolio's common fetch
 ([`@sbissoli/mcp-upstream`](https://www.npmjs.com/package/@sbissoli/mcp-upstream)); `null`
@@ -268,10 +267,8 @@ indicator, which code":
   when the UIS publishes a new release, data queries move to it within 24 h.
 - **Pages of up to 200 records (default 100), at most 25 indicators per call.** `uis_get_data`
   returns `total_rows`, `has_more` and `next_offset`, in a stable order (indicator, geo unit, year):
-  page with `offset`. Until 1.10.0 a whole selection of up to 5,000 records came back at once —
-  measured on 2026-12-03, 4,685 records were 870,000 characters (1.45 million with footnotes), far
-  above the ~80,000 an MCP client such as Claude Code passes on, so the model read a silently cut
-  fraction. Selections above 5,000 records are still refused with the real count, and the server
+  page with `offset`. Pages keep each answer well below the ~80,000 characters an MCP client such as
+  Claude Code passes on (4,685 records are about 870,000 characters). Selections above 5,000 records are still refused with the real count, and the server
   **never truncates silently**, since partial data presented as complete would break the
   provenance contract. The UIS's own ceiling of 100,000
   records comes back as the upstream's explanatory HTTP 400, passed through.
@@ -281,12 +278,11 @@ indicator, which code":
 - **`retrieved_at` is always the real instant of extraction from the UIS**, never the build or
   response time. When an answer joins parts extracted at different moments (`uis_get_data`: the
   current release, cached up to 24 h, plus the data fetched now; `fetch`: also the catalogue row),
-  it is the OLDEST of them, and `field_sources` gives each part its own instant and cache flag
-  (since 1.5.1).
+  it is the OLDEST of them, and `field_sources` gives each part its own instant and cache flag.
 - **Notices** report footnote types, magnitude and qualifier, with counts; the full text of each
   footnote stays on the row (`include_footnotes: true`).
-- **Every upstream call has a timeout and a retry policy** (since 1.1.0, measured against the
-  live API on 2026-09-27: release 1.1 s, small query 0.8 s, five whole indicators 2.9 s/3.5 MB,
+- **Every upstream call has a timeout and a retry policy** (measured against the
+  live API: release 1.1 s, small query 0.8 s, five whole indicators 2.9 s/3.5 MB,
   the 100k-cap 400 in 0.9 s): 35 s per attempt — ten times the worst legitimate case and above the
   29 s of the AWS API Gateway in front of the UIS —, up to 3 attempts on 5xx, 429 (honouring
   `Retry-After`) and network errors, 45 s in total per call. Timeouts, HTTP 504, the explanatory
@@ -312,7 +308,7 @@ node verify.mjs io.github.SidneyBissoli/uis-mcp-server
 ## Data license and attribution
 
 - UIS data: **CC BY-SA 4.0** (terms of the UIS Data Browser, which govern the Data API; license
-  verified 2026-08-04).
+  verified against those terms).
 - UIS attribution in every response (`citation` field), with the full URL and the extraction date:
   `Source: UNESCO Institute for Statistics (UIS), <URL>, date of extraction <date>.`
 - ShareAlike: anything you redistribute that is built on these data must keep the CC BY-SA 4.0
@@ -369,18 +365,18 @@ Every tool goes through the portfolio's four test layers, built on
    here means our code changed.
 4. **Evals**: tool choice (below) and answers — `npm run eval:answers` asks each question in
    `evals/answers.ts` to a real model through `claude -p` against production and checks the facts in
-   the final answer. Run of 2026-12-03 (Sonnet): **5/5** — `evals/results/answers-2026-12-03.md`.
+   the final answer. Latest run (Sonnet): **5/5** — `evals/results/answers-2026-12-03.md`.
 
 ## Evals
 
 [`@sbissoli/mcp-evals`](https://www.npmjs.com/package/@sbissoli/mcp-evals): 22 fixtures in
 `evals/fixtures/queries.ts`, validated offline in `npm test`. The run with a real model
 (`npm run eval`) uses the Anthropic API and needs `ANTHROPIC_API_KEY` (without it, it exits with
-instructions). Run of 2026-08-07: **top-1 100% (20/20)** — `evals/results/`.
+instructions). Latest run: **top-1 100% (20/20)** — `evals/results/`.
 
 **End-to-end**: 10 complex questions with a single verifiable answer in `evals/e2e/evaluation.xml`,
-answers validated manually against production (`evals/e2e/validacao-respostas.md`). Run of
-2026-08-07 (Sonnet): **10/10** — `evals/results/2026-08-07-e2e.md`.
+answers validated manually against production (`evals/e2e/validacao-respostas.md`). Latest run
+(Sonnet): **10/10** — `evals/results/2026-08-07-e2e.md`.
 
 ## Endpoints
 
@@ -395,7 +391,7 @@ answers validated manually against production (`evals/e2e/validacao-respostas.md
 
 ## Security
 
-Snyk Agent Scan (2026-08-07, before `search` and `fetch` were added): **passed** — report in
+Snyk Agent Scan (on a version without `search` and `fetch`): **passed** — report in
 [`security/`](security/2026-08-07-snyk-agent-scan.md).
 
 ## License

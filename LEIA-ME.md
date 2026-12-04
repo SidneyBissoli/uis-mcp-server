@@ -48,9 +48,8 @@ Três delas — matrícula, alfabetização e gasto em educação — rodadas no
 com o caminho de ferramentas e o que voltou: [uis.sidneybissoli.com/examples](https://uis.sidneybissoli.com/examples).
 
 **Pergunte com a sua palavra, não com a da UNESCO.** A UIS escreve em inglês estatístico
-britânico e a busca casa o nome do indicador — por isso a palavra do dia a dia (ou a grafia
-americana) devolvia *nada*. Medido nos 5.063 indicadores do catálogo oficial em 16/09/2026, e
-corrigido na 0.3.0: a busca expande o termo para a grafia da fonte (OU dentro do termo, E entre
+britânico e a busca casa o nome do indicador, onde a palavra do dia a dia (ou a grafia americana)
+muitas vezes não aparece. Por isso a busca expande o termo para a grafia da fonte (OU dentro do termo, E entre
 termos — só aumenta o recall) e **avisa** que traduziu, em `vocabulary_notes`; resultado zero vem
 com um `hint` do que tentar em seguida. A mesma tabela alimenta o índice de `search` (Deep
 Research).
@@ -236,7 +235,7 @@ para os códigos de país/região → `uis_get_data` com filtro de anos.
 Toda resposta carrega o **bloco de proveniência** do portfólio
 ([`@sbissoli/mcp-provenance`](https://www.npmjs.com/package/@sbissoli/mcp-provenance), modos
 `concise`/`detailed` pelo parâmetro `provenance_mode`) em três canais: `structuredContent`,
-`_meta` com namespace (`com.sidneybissoli.uis/*`) e rodapé de texto. Desde a 1.1.0 o bloco traz
+`_meta` com namespace (`com.sidneybissoli.uis/*`) e rodapé de texto. O bloco traz
 `retrieval`, o diagnóstico de origem da chamada — quantas idas foram à Data API, quantas
 tentativas custaram, que anomalias foram superadas e se a resposta é `unstable` —, medido pelo
 fetch comum do portfólio ([`@sbissoli/mcp-upstream`](https://www.npmjs.com/package/@sbissoli/mcp-upstream));
@@ -262,10 +261,8 @@ gasta com "qual indicador, qual código":
   publica release nova, as consultas de dados migram para ela em até 24 h.
 - **Páginas de até 200 registros (padrão 100), no máximo 25 indicadores por chamada.** O
   `uis_get_data` devolve `total_rows`, `has_more` e `next_offset`, em ordem estável (indicador, geo
-  unit, ano): pagine com `offset`. Até a 1.10.0 a seleção inteira de até 5.000 registros vinha de uma
-  vez — medido em 03/12/2026, 4.685 registros eram 870 mil caracteres (1,45 milhão com notas), muito
-  acima dos ~80 mil que um cliente MCP como o Claude Code repassa, e o modelo lia uma fração cortada
-  sem aviso. Seleção acima de 5.000 registros continua recusada com a contagem real, e o servidor
+  unit, ano): pagine com `offset`. As páginas mantêm cada resposta bem abaixo dos ~80 mil caracteres que um
+  cliente MCP como o Claude Code repassa (4.685 registros dão cerca de 870 mil caracteres). Seleção acima de 5.000 registros continua recusada com a contagem real, e o servidor
   **nunca trunca calado**, porque dado parcial apresentado como completo quebraria o contrato de
   proveniência. O teto da própria UIS, de
   100.000 registros, volta como o HTTP 400 explicativo da fonte, repassado.
@@ -276,11 +273,11 @@ gasta com "qual indicador, qual código":
   Quando a resposta junta partes extraídas em momentos diferentes (`uis_get_data`: a release
   corrente, em cache por até 24 h, mais os dados buscados agora; `fetch`: também a linha do
   catálogo), ele é o MAIS ANTIGO entre elas, e `field_sources` dá a cada parte o próprio instante
-  e se veio do cache (desde a 1.5.1).
+  e se veio do cache.
 - **Notices** reportam os tipos de footnote, magnitude e qualifier, com contagem; o texto integral
   de cada footnote fica na linha (`include_footnotes: true`).
-- **Toda ida à fonte tem timeout e política de retry** (desde a 1.1.0, medida contra a API viva em
-  27/09/2026: release 1,1 s, consulta pequena 0,8 s, cinco indicadores inteiros 2,9 s/3,5 MB, o 400
+- **Toda ida à fonte tem timeout e política de retry** (medida contra a API viva:
+  release 1,1 s, consulta pequena 0,8 s, cinco indicadores inteiros 2,9 s/3,5 MB, o 400
   do teto de 100 mil em 0,9 s): 35 s por tentativa — dez vezes o pior caso legítimo e acima dos
   29 s do API Gateway da AWS que fica na frente da UIS —, até 3 tentativas em 5xx, 429 (honrando
   `Retry-After`) e falha de rede, 45 s no total por chamada. Timeout, HTTP 504, o 400 explicativo e
@@ -306,7 +303,7 @@ node verify.mjs io.github.SidneyBissoli/uis-mcp-server
 ## Licença dos dados e atribuição
 
 - Dados da UIS: **CC BY-SA 4.0** (termos do UIS Data Browser, que regem a Data API; licença
-  conferida em 04/08/2026).
+  conferida nesses termos).
 - Atribuição da UIS em toda resposta (campo `citation`), com URL completa e data de extração:
   `Source: UNESCO Institute for Statistics (UIS), <URL>, date of extraction <data>.`
 - ShareAlike: o que você redistribuir construído sobre esses dados tem de manter a licença
@@ -363,18 +360,18 @@ Toda tool passa pelas quatro camadas de teste do portfólio, sobre o
    ~340 KB) — vermelho aqui = o nosso código mudou.
 4. **Avaliações**: escolha de tool (abaixo) e respostas — `npm run eval:answers` faz cada pergunta de
    `evals/answers.ts` a um modelo real pelo `claude -p` contra a produção e confere os fatos na
-   resposta final. Rodada de 03/12/2026 (Sonnet): **5/5** — `evals/results/answers-2026-12-03.md`.
+   resposta final. Última rodada (Sonnet): **5/5** — `evals/results/answers-2026-12-03.md`.
 
 ## Evals
 
 [`@sbissoli/mcp-evals`](https://www.npmjs.com/package/@sbissoli/mcp-evals): 22 fixtures em
 `evals/fixtures/queries.ts`, validadas offline no `npm test`. A rodada com modelo real
 (`npm run eval`) usa a API da Anthropic e exige `ANTHROPIC_API_KEY` (sem ela, sai com instruções).
-Rodada de 07/08/2026: **top-1 100% (20/20)** — `evals/results/`.
+Última rodada: **top-1 100% (20/20)** — `evals/results/`.
 
 **Ponta a ponta**: 10 perguntas complexas com resposta única verificável em
 `evals/e2e/evaluation.xml`, respostas validadas à mão contra a produção
-(`evals/e2e/validacao-respostas.md`). Rodada de 07/08/2026 (Sonnet): **10/10** —
+(`evals/e2e/validacao-respostas.md`). Última rodada (Sonnet): **10/10** —
 `evals/results/2026-08-07-e2e.md`.
 
 ## Rotas
@@ -390,7 +387,7 @@ Rodada de 07/08/2026: **top-1 100% (20/20)** — `evals/results/`.
 
 ## Segurança
 
-Snyk Agent Scan (07/08/2026, antes de `search` e `fetch` existirem): **passou** — relatório em
+Snyk Agent Scan (numa versão sem `search` e `fetch`): **passou** — relatório em
 [`security/`](security/2026-08-07-snyk-agent-scan.md).
 
 ## Licença
