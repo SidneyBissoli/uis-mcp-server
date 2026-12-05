@@ -8,6 +8,28 @@ Registry; a superfície de cada versão está em `baselines/`.
 
 ## [Unreleased]
 
+## [2.0.0] — 2026-12-04
+
+### Changed
+
+- **Bibliotecas do contrato de proveniência 2.0 (tempo 1: o fio não muda).** Subiu para
+  `@sbissoli/mcp-provenance` 0.5.0, `@sbissoli/mcp-upstream` 0.5.3 e `@sbissoli/mcp-telemetry`
+  0.2.0. O servidor continua emitindo o contrato 1.3, e toda resposta continua levando o
+  `retrieval`. O que muda no `tools/list` é o schema publicado do bloco de proveniência:
+  `retrieval` deixa de ser exigido e `contract_version` aceita também `"2.0"`. **Major** porque o
+  schema do bloco deixou de garantir `retrieval` (quebra de contrato para quem valida pelo
+  `outputSchema`), em preparação do contrato 2.0, que tira o diagnóstico de obtenção da resposta;
+  as respostas em si saem iguais às da 1.11.1.
+- **A telemetria passou a gravar a medição de obtenção** de cada chamada de tool nas posições fixas
+  do portfólio (`colunasDeObtencao`): `blob11` = anomalias superadas (`"http_5xx:1"`), `double4` =
+  idas à origem, `double5` = tentativas somadas; `double2`/`double3` gravam 0. Chamada que não foi
+  à origem (cache, catálogo no D1, id recusado) e linhas de protocolo gravam `""`, 0, 0. A medição
+  é a da própria chamada, lida dentro do coletor: em `withUsage` (`src/usage-wrap.ts`) para as
+  `uis_*`; em `search`/`fetch`, o handler registrado pelo `@sbissoli/mcp-search` roda inteiro
+  dentro do coletor (`comColetorPorChamada`, `src/tools/deep-research.ts`), para o `record` do
+  pacote, chamado depois do handler, ainda enxergar a chamada. Provado em
+  `tests/telemetria-obtencao.test.ts`.
+
 ## [1.11.1] — 2026-12-03
 
 ### Changed

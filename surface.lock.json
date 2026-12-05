@@ -1,8 +1,8 @@
 {
   "$comentario": "Impressão digital da superfície (@sbissoli/mcp-surface). Não editar à mão: `npm run surface:lock` regrava, e só aceita superfície nova sob versão nova.",
   "declarada": {
-    "versao": "1.11.0",
-    "sha256": "19bdbacb030e9f454f9439c24cb334c956f3d63dce86ae7dbe46280af9899f0e",
+    "versao": "2.0.0",
+    "sha256": "d0531b83389a18a06b47da1313d010b83ed2aff384a267d60c86ceb4cf4ef808",
     "conteudo": {
       "initialize": {
         "capabilities": {
@@ -287,7 +287,6 @@
                       "source_url",
                       "data_vintage",
                       "retrieved_at",
-                      "retrieval",
                       "citation",
                       "license"
                     ],
@@ -309,7 +308,8 @@
                         "enum": [
                           "1.1",
                           "1.2",
-                          "1.3"
+                          "1.3",
+                          "2.0"
                         ],
                         "type": "string"
                       },
@@ -632,7 +632,6 @@
                       "derived",
                       "derivation_note",
                       "served_from_cache",
-                      "retrieval",
                       "field_sources"
                     ],
                     "type": "object"
@@ -883,7 +882,6 @@
                       "source_url",
                       "data_vintage",
                       "retrieved_at",
-                      "retrieval",
                       "citation",
                       "license"
                     ],
@@ -905,7 +903,8 @@
                         "enum": [
                           "1.1",
                           "1.2",
-                          "1.3"
+                          "1.3",
+                          "2.0"
                         ],
                         "type": "string"
                       },
@@ -1228,7 +1227,6 @@
                       "derived",
                       "derivation_note",
                       "served_from_cache",
-                      "retrieval",
                       "field_sources"
                     ],
                     "type": "object"
@@ -1562,7 +1560,6 @@
                       "source_url",
                       "data_vintage",
                       "retrieved_at",
-                      "retrieval",
                       "citation",
                       "license"
                     ],
@@ -1584,7 +1581,8 @@
                         "enum": [
                           "1.1",
                           "1.2",
-                          "1.3"
+                          "1.3",
+                          "2.0"
                         ],
                         "type": "string"
                       },
@@ -1907,7 +1905,6 @@
                       "derived",
                       "derivation_note",
                       "served_from_cache",
-                      "retrieval",
                       "field_sources"
                     ],
                     "type": "object"
@@ -2263,7 +2260,6 @@
                       "source_url",
                       "data_vintage",
                       "retrieved_at",
-                      "retrieval",
                       "citation",
                       "license"
                     ],
@@ -2285,7 +2281,8 @@
                         "enum": [
                           "1.1",
                           "1.2",
-                          "1.3"
+                          "1.3",
+                          "2.0"
                         ],
                         "type": "string"
                       },
@@ -2608,7 +2605,6 @@
                       "derived",
                       "derivation_note",
                       "served_from_cache",
-                      "retrieval",
                       "field_sources"
                     ],
                     "type": "object"
@@ -2955,7 +2951,6 @@
                       "source_url",
                       "data_vintage",
                       "retrieved_at",
-                      "retrieval",
                       "citation",
                       "license"
                     ],
@@ -2977,7 +2972,8 @@
                         "enum": [
                           "1.1",
                           "1.2",
-                          "1.3"
+                          "1.3",
+                          "2.0"
                         ],
                         "type": "string"
                       },
@@ -3300,7 +3296,6 @@
                       "derived",
                       "derivation_note",
                       "served_from_cache",
-                      "retrieval",
                       "field_sources"
                     ],
                     "type": "object"

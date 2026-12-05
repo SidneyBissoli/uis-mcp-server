@@ -7,6 +7,8 @@
  * parâmetros de tool ou qualquer dado do usuário.
  */
 
+import type { RetrievalInput } from "@sbissoli/mcp-provenance";
+
 export type UsageKind =
   | "request" // requisição aceita nas rotas não-públicas (nome = pathname)
   | "auth_failure"
@@ -29,6 +31,13 @@ export interface FormaDaChamada {
   params: string;
   /** Classe do erro (vocabulário fechado); vazia quando a chamada deu certo. */
   classe: string;
+  /**
+   * A medição de OBTENÇÃO desta chamada (idas à origem, tentativas, anomalias) — o
+   * `retrieval()` do coletor do `@sbissoli/mcp-upstream`, lido AINDA DENTRO do escopo da
+   * chamada. `null`/ausente = a chamada não foi à origem (ou não foi medida). Vai só à
+   * telemetria (`blob11`/`double4`/`double5`, ver `analytics.ts`), nunca à resposta.
+   */
+  obtencao?: RetrievalInput | null;
 }
 
 /**

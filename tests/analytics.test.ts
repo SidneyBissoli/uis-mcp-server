@@ -73,8 +73,8 @@ describe("withAnalytics", () => {
     expect(points).toHaveLength(1);
     expect(points[0]!).toEqual({
       indexes: ["uis_get_data"],
-      blobs: ["uis_get_data", "ok", "", "", "BR", "Claro NXT", "", "", "", ""],
-      doubles: [0],
+      blobs: ["uis_get_data", "ok", "", "", "BR", "Claro NXT", "", "", "", "", ""],
+      doubles: [0, 0, 0, 0, 0],
     });
   });
 
@@ -86,7 +86,7 @@ describe("withAnalytics", () => {
     await microtasks();
     expect(points).toHaveLength(1);
     expect(points[0]!.blobs?.[1]).toBe("error");
-    expect(points[0]!.doubles).toEqual([1]);
+    expect(points[0]!.doubles).toEqual([1, 0, 0, 0, 0]);
   });
 
   it("chamadas sucessivas (ok, error, ok) geram uma linha cada", async () => {
@@ -110,7 +110,7 @@ describe("withAnalytics", () => {
     const record = withAnalytics(() => {}, dataset, { self: true, country: "US", asOrg: "Anthropic", sessao: "" });
     record("tool_call", "uis_get_data");
     await microtasks();
-    expect(points[0]!.blobs).toEqual(["uis_get_data", "ok", "", "self", "US", "Anthropic", "", "", "", ""]);
+    expect(points[0]!.blobs).toEqual(["uis_get_data", "ok", "", "self", "US", "Anthropic", "", "", "", "", ""]);
   });
 
   it("repassa todos os eventos ao registrador original", () => {

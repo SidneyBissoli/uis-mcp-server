@@ -17,13 +17,13 @@
     "url": "https://github.com/SidneyBissoli/uis-mcp-server",
     "source": "github"
   },
-  "version": "1.11.1",
+  "version": "2.0.0",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "uis-mcp-server",
-      "version": "1.11.1",
+      "version": "2.0.0",
       "transport": {
         "type": "stdio"
       }
@@ -42,8 +42,8 @@
         "spec": "https://github.com/SidneyBissoli/mcp-br-commons/blob/main/packages/mcp-surface/SPEC.md",
         "endpoint": "https://uis.sidneybissoli.com/mcp",
         "declared": {
-          "sha256": "19bdbacb030e9f454f9439c24cb334c956f3d63dce86ae7dbe46280af9899f0e",
-          "lockedAt": "1.11.0"
+          "sha256": "d0531b83389a18a06b47da1313d010b83ed2aff384a267d60c86ceb4cf4ef808",
+          "lockedAt": "2.0.0"
         },
         "anonymous": {
           "sha256": "53cb5779bc5c61e0552b0e55bfe528128720b6f87105b24dfbb5e76720bcaed3",
