@@ -10,8 +10,8 @@
  */
 
 import { classeAnexada, classifyError, classifyThrown, errorText, paramNames } from "./call-shape.js";
-import { withUpstreamCall } from "./uis/upstream.js";
-import type { RecordUsage } from "./usage-core.js";
+import { currentRetrieval, withUpstreamCall } from "./uis/upstream.js";
+import type { FormaDaChamada, RecordUsage } from "./usage-core.js";
 
 /**
  * Por ser o ponto único, é também aqui que se abre o COLETOR DE REDE da
@@ -28,8 +28,19 @@ export function withUsage<A, R>(
   return async (args: A) => {
     let isError = false;
     let classe = "";
+    // A medição de obtenção é lida DENTRO do escopo do coletor (o `finally` de
+    // dentro): o `record` abaixo roda depois que `withUpstreamCall` já saiu, e
+    // ali `currentRetrieval()` não vê mais a chamada. Vai à telemetria pela
+    // forma — nunca ao resultado (tempo 1 do contrato 2.0, 04/12/2026).
+    let obtencao: FormaDaChamada["obtencao"] = null;
     try {
-      const result = await withUpstreamCall(() => cb(args));
+      const result = await withUpstreamCall(async () => {
+        try {
+          return await cb(args);
+        } finally {
+          obtencao = currentRetrieval();
+        }
+      });
       isError = (result as { isError?: unknown } | null | undefined)?.isError === true;
       // A classe que `toToolError` anexou pelo TIPO vence a frase; a frase fica
       // para o erro que nasceu sem tipo. Ver CLASSE_DO_ERRO em call-shape.ts.
@@ -43,7 +54,7 @@ export function withUsage<A, R>(
       classe = classifyThrown(e);
       throw e;
     } finally {
-      const forma = { params: paramNames(args), classe: "" };
+      const forma: FormaDaChamada = { params: paramNames(args), classe: "", obtencao };
       record("tool_call", name, forma);
       if (isError) record("tool_error", name, { ...forma, classe });
     }
