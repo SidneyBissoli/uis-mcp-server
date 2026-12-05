@@ -254,8 +254,8 @@ export function renderIndicator(
 /**
  * Os dois handlers abrem o coletor de rede eles mesmos (`withUpstreamCall`):
  * são registrados pelo `@sbissoli/mcp-search`, fora do `withUsage` que o abre
- * para as tools `uis_*`. Sem isso o `retrieval` da proveniência deles sairia
- * `null` — "não medido" — com a ida à UIS (catálogo em memória no primeiro
+ * para as tools `uis_*`. Sem isso a medição de obtenção deles (telemetria) sairia
+ * "não medido" — com a ida à UIS (catálogo em memória no primeiro
  * uso do stdio, amostra da Data API no `fetch`) acontecendo de fato.
  */
 export function deepResearchHandlers(env: Env) {

@@ -2,9 +2,11 @@
  * A ida à origem pelo fetch comum (`src/uis/upstream.ts`): a política de
  * repetição, a tradução do erro do pacote para o erro que o servidor lê, e —
  * pelo servidor INTEIRO (cache e catálogo em memória, o runtime stdio) — a
- * contagem que sai em `retrieval` no bloco de proveniência: medida quando
- * houve ida à UIS, `null` quando a resposta veio do catálogo injetado ou do
- * cache da release.
+ * contagem de obtenção (idas, tentativas, anomalias): medida quando houve ida à
+ * UIS, "não mediu" quando a resposta veio do catálogo injetado ou do cache da
+ * release. Desde o contrato de proveniência 2.0 a contagem NÃO sai na resposta:
+ * vai só à telemetria (blob11/double4/double5). Os casos leem a linha gravada e
+ * conferem que o `retrieval` não está no fio.
  *
  * Fetch dublado com `Response` real (o pacote lê `headers` e `text()`); a
  * espera do backoff é calada por `upstreamIo.sleep` e CONTADA — é o relógio
@@ -27,6 +29,7 @@ import {
 } from "../src/uis/upstream.js";
 import { provenance } from "../src/uis/provenance.js";
 import { buildServer } from "../src/server.js";
+import { tagRequest, withAnalytics } from "../src/analytics.js";
 import { resetIndex } from "../src/tools/deep-research.js";
 import type { Env } from "../src/types.js";
 
@@ -113,8 +116,20 @@ function envMemoria(loader?: () => Promise<UisCatalogSnapshot>): Env {
   return { UIS_CACHE: new MemoryCache(), CATALOG_MEMORY: new InMemoryUisCatalog(loader) };
 }
 
+interface Ponto {
+  indexes?: string[];
+  blobs?: string[];
+  doubles?: number[];
+}
+
+/** Linhas de telemetria gravadas pelo servidor do caso corrente. */
+let pontos: Ponto[] = [];
+
 async function conectar(env: Env): Promise<Client> {
-  const server = buildServer(env);
+  pontos = [];
+  const dataset = { writeDataPoint: (p: Ponto) => pontos.push(p) } as unknown as AnalyticsEngineDataset;
+  const record = withAnalytics(() => {}, dataset, tagRequest(new Request("https://example.com/mcp")));
+  const server = buildServer(env, record);
   const [clientT, serverT] = InMemoryTransport.createLinkedPair();
   await server.connect(serverT);
   const client = new Client({ name: "upstream-test", version: "0.0.0" });
@@ -124,9 +139,30 @@ async function conectar(env: Env): Promise<Client> {
 
 type Retrieval = { requests: number; attempts: number; anomalies: Array<{ kind: string; count: number }>; unstable: boolean };
 
-function retrievalOf(r: { structuredContent?: unknown }): Retrieval | null {
-  const sc = r.structuredContent as { provenance: { retrieval: Retrieval | null } };
-  return sc.provenance.retrieval;
+/**
+ * A medição de obtenção da ÚLTIMA chamada, lida da linha de telemetria (blob11 =
+ * anomalias "kind:n,…", double4 = idas, double5 = tentativas) — e a prova de que ela
+ * NÃO saiu na resposta (contrato 2.0). `null` = a linha diz "não mediu" ("", 0, 0).
+ */
+async function retrievalOf(r: { structuredContent?: unknown }): Promise<Retrieval | null> {
+  const sc = r.structuredContent as { provenance: Record<string, unknown> };
+  expect(sc.provenance).not.toHaveProperty("retrieval");
+  await Promise.resolve(); // a linha "ok" descarrega no microtask
+  const linha = pontos.at(-1)!;
+  const requests = linha.doubles![3]!;
+  const attempts = linha.doubles![4]!;
+  const blob = linha.blobs![10]!;
+  if (requests === 0) {
+    expect([blob, attempts]).toEqual(["", 0]);
+    return null;
+  }
+  const anomalies = blob
+    ? blob.split(",").map((par) => {
+        const [kind, count] = par.split(":");
+        return { kind: kind!, count: Number(count) };
+      })
+    : [];
+  return { requests, attempts, anomalies, unstable: attempts > requests || anomalies.length > 0 };
 }
 
 const texto = (r: { content?: unknown }) =>
@@ -243,7 +279,7 @@ describe("translateUpstreamError — do erro do pacote ao erro que o servidor l�
 // O fio inteiro: contagem em `retrieval`, pelo servidor
 // ---------------------------------------------------------------------------
 
-describe("retrieval medido pelo servidor inteiro", () => {
+describe("obtenção medida pelo servidor inteiro — vai à telemetria, não à resposta", () => {
   it("uis_get_data: 503 superado → release (miss) + dados = 2 idas, 3 tentativas, anomalia http_5xx, unstable; depois a release vem do cache", async () => {
     const { fn } = stubFetch({
       "/versions/default": () => json(RELEASE_BODY),
@@ -259,7 +295,7 @@ describe("retrieval medido pelo servidor inteiro", () => {
       const sc = r.structuredContent as Record<string, unknown>;
       expect(sc.rows_count).toBe(2);
       expect((sc.provenance as Record<string, unknown>).contract_version).toBe(provenance.contractVersion);
-      expect(retrievalOf(r)).toEqual({
+      expect(await retrievalOf(r)).toEqual({
         requests: 2,
         attempts: 3,
         anomalies: [{ kind: "http_5xx", count: 1 }],
@@ -271,7 +307,7 @@ describe("retrieval medido pelo servidor inteiro", () => {
       // Segunda consulta: a release está no cache — só a ida de dados conta.
       const r2 = await client.callTool({ name: "uis_get_data", arguments: { indicators: ["CR.1"], geo_units: ["BRA"] } });
       expect(r2.isError).toBeFalsy();
-      expect(retrievalOf(r2)).toEqual(LIMPA);
+      expect(await retrievalOf(r2)).toEqual(LIMPA);
     } finally {
       await client.close();
     }
@@ -352,7 +388,7 @@ describe("retrieval medido pelo servidor inteiro", () => {
     }
   });
 
-  it("catálogo injetado (o D1 do Worker): retrieval null — nada foi à origem", async () => {
+  it("catálogo injetado (o D1 do Worker): \"não mediu\" — nada foi à origem", async () => {
     const client = await conectar(envMemoria(catalogoInjetado));
     try {
       const r = await client.callTool({
@@ -360,7 +396,7 @@ describe("retrieval medido pelo servidor inteiro", () => {
         arguments: { query: "completion rate", provenance_mode: "detailed" },
       });
       expect(r.isError).toBeFalsy();
-      expect(retrievalOf(r)).toBeNull();
+      expect(await retrievalOf(r)).toBeNull();
     } finally {
       await client.close();
     }
@@ -373,16 +409,16 @@ describe("retrieval medido pelo servidor inteiro", () => {
       const r1 = await client.callTool({ name: "uis_search_indicators", arguments: { query: "completion rate" } });
       expect(r1.isError).toBeFalsy();
       // Indicadores + release; as geo units (que a busca de indicador não lê) ficam para quem as pedir.
-      expect(retrievalOf(r1)).toEqual({ requests: 2, attempts: 2, anomalies: [], unstable: false });
+      expect(await retrievalOf(r1)).toEqual({ requests: 2, attempts: 2, anomalies: [], unstable: false });
       expect(calls.some((c) => c.url.includes("/definitions/geounits"))).toBe(false);
 
       const r2 = await client.callTool({ name: "uis_list_geo_units", arguments: { search: "Brazil" } });
       expect(r2.isError).toBeFalsy();
-      expect(retrievalOf(r2)).toEqual({ requests: 1, attempts: 1, anomalies: [], unstable: false });
+      expect(await retrievalOf(r2)).toEqual({ requests: 1, attempts: 1, anomalies: [], unstable: false });
       expect(fn).toHaveBeenCalledTimes(3);
 
       const r3 = await client.callTool({ name: "uis_list_geo_units", arguments: { search: "Chile" } });
-      expect(retrievalOf(r3)).toBeNull();
+      expect(await retrievalOf(r3)).toBeNull();
       expect(fn).toHaveBeenCalledTimes(3);
     } finally {
       await client.close();
@@ -395,7 +431,7 @@ describe("retrieval medido pelo servidor inteiro", () => {
     try {
       const r = await client.callTool({ name: "uis_list_geo_units", arguments: { search: "Brazil" } });
       expect(r.isError).toBeFalsy();
-      expect(retrievalOf(r)).toEqual({ requests: 2, attempts: 2, anomalies: [], unstable: false });
+      expect(await retrievalOf(r)).toEqual({ requests: 2, attempts: 2, anomalies: [], unstable: false });
       expect(calls.some((c) => c.url.includes("/definitions/indicators"))).toBe(false);
     } finally {
       await client.close();
@@ -430,18 +466,18 @@ describe("retrieval medido pelo servidor inteiro", () => {
     try {
       const s1 = await client.callTool({ name: "search", arguments: { query: "completion rate" } });
       expect(s1.isError).toBeFalsy();
-      expect(retrievalOf(s1)).toEqual({ requests: 2, attempts: 2, anomalies: [], unstable: false });
+      expect(await retrievalOf(s1)).toEqual({ requests: 2, attempts: 2, anomalies: [], unstable: false });
 
       const s2 = await client.callTool({ name: "search", arguments: { query: "completion rate" } });
-      expect(retrievalOf(s2)).toBeNull();
+      expect(await retrievalOf(s2)).toBeNull();
 
       // O catálogo não alimenta o cache da release: o 1º fetch resolve a release (miss) e baixa a amostra.
       const f1 = await client.callTool({ name: "fetch", arguments: { id: "ind:CR.1" } });
       expect(f1.isError).toBeFalsy();
-      expect(retrievalOf(f1)).toEqual({ requests: 2, attempts: 2, anomalies: [], unstable: false });
+      expect(await retrievalOf(f1)).toEqual({ requests: 2, attempts: 2, anomalies: [], unstable: false });
 
       const f2 = await client.callTool({ name: "fetch", arguments: { id: "ind:CR.1" } });
-      expect(retrievalOf(f2)).toEqual(LIMPA);
+      expect(await retrievalOf(f2)).toEqual(LIMPA);
     } finally {
       await client.close();
     }

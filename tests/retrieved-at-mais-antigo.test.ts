@@ -18,7 +18,7 @@ import { uisGetDataHandler } from "../src/tools/uis.js";
 import { UIS_RELEASE_URL } from "../src/uis/api.js";
 import { UIS_CATALOG_SOURCE_URL, type UisCatalogRow } from "../src/uis/catalog.js";
 import { uisProvenance } from "../src/uis/provenance.js";
-import { withUpstreamCall } from "../src/uis/upstream.js";
+import { currentRetrieval, withUpstreamCall } from "../src/uis/upstream.js";
 import type { Env } from "../src/types.js";
 
 const RELEASE = {
@@ -71,6 +71,18 @@ function bloco(r: unknown): Record<string, unknown> {
   return (r as { structuredContent: { provenance: Record<string, unknown> } }).structuredContent.provenance;
 }
 
+/**
+ * Roda `fn` num coletor e devolve, com o resultado, as idas à origem que ele mediu. Desde o
+ * contrato 2.0 a contagem não sai no bloco (vai à telemetria — tests/telemetria-obtencao);
+ * aqui ela é lida do coletor, que é de onde a telemetria a tira.
+ */
+async function medindo<T>(fn: () => Promise<T>): Promise<{ r: T; idas: number }> {
+  return withUpstreamCall(async () => {
+    const r = await fn();
+    return { r, idas: currentRetrieval()?.requests ?? 0 };
+  });
+}
+
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(AGORA));
@@ -87,12 +99,14 @@ describe("uis_get_data: release do KV + dados de agora", () => {
   it("o topo é o instante da release (o mais antigo), não o dos dados", async () => {
     vi.stubGlobal("fetch", mockFetch());
     const env = { UIS_CACHE: kv({ retrievedAt: RELEASE_AT, value: RELEASE }).cache } as unknown as Env;
-    const p = bloco(await withUpstreamCall(() => uisGetDataHandler(env)(args)));
+    const { r, idas } = await medindo(() => uisGetDataHandler(env)(args));
+    const p = bloco(r);
 
     expect(p.retrieved_at).toBe(RELEASE_AT);
     expect(p.served_from_cache).toBe(false); // os dados não vieram do cache
-    // Acerto de cache não é ida à origem: só os dados contam.
-    expect((p.retrieval as { requests: number }).requests).toBe(1);
+    // Acerto de cache não é ida à origem: só os dados contam (e a contagem não vai ao fio).
+    expect(idas).toBe(1);
+    expect(p).not.toHaveProperty("retrieval");
 
     const fs = p.field_sources as Fs[];
     expect(fs).toHaveLength(2);
@@ -127,8 +141,10 @@ describe("uis_get_data: release do KV + dados de agora", () => {
   it("KV frio: duas idas, a release buscada agora e marcada como não-cache", async () => {
     vi.stubGlobal("fetch", mockFetch());
     const { cache, store } = kv();
-    const p = bloco(await withUpstreamCall(() => uisGetDataHandler({ UIS_CACHE: cache } as unknown as Env)(args)));
-    expect((p.retrieval as { requests: number }).requests).toBe(2);
+    const { r, idas } = await medindo(() => uisGetDataHandler({ UIS_CACHE: cache } as unknown as Env)(args));
+    const p = bloco(r);
+    expect(idas).toBe(2);
+    expect(p).not.toHaveProperty("retrieval");
     expect(p.retrieved_at).toBe(AGORA);
     expect(p.served_from_cache).toBe(false);
     expect((p.field_sources as Fs[]).map((f) => f.served_from_cache)).toEqual([false, false]);
@@ -158,11 +174,12 @@ describe("fetch (Deep Research): catálogo do seed + release do KV + amostra de 
   it("o topo é o instante do seed; três sub-fontes, cada uma com o próprio instante e cache", async () => {
     vi.stubGlobal("fetch", mockFetch());
     const env = { UIS_CACHE: kv({ retrievedAt: RELEASE_AT, value: RELEASE }).cache, CATALOG_MEMORY: catalogo } as unknown as Env;
-    const reply = await deepResearchHandlers(env).fetch("ind:CR.1");
+    const { r: reply, idas } = await medindo(() => deepResearchHandlers(env).fetch("ind:CR.1"));
     const p = (reply?.extras?.structured as { provenance: Record<string, unknown> }).provenance;
 
     expect(p.retrieved_at).toBe(SEED_AT);
-    expect((p.retrieval as { requests: number }).requests).toBe(1);
+    expect(idas).toBe(1);
+    expect(p).not.toHaveProperty("retrieval");
     const fs = p.field_sources as Array<Fs & { data_vintage: string | null }>;
     expect(fs.map((f) => [f.source_url === UIS_CATALOG_SOURCE_URL, f.retrieved_at, f.served_from_cache])).toEqual([
       [true, SEED_AT, true],

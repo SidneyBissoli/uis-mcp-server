@@ -79,7 +79,9 @@ export interface UisProvenanceInput {
  * Bloco canônico para uma resposta da UIS. `retrieval` é o que o
  * coletor da chamada mediu (idas, tentativas, anomalias — `upstream.ts`);
  * `null` quando nada foi à origem (catálogo D1, acerto de KV) ou fora de um
- * coletor — acerto de cache não é ida à origem (contrato §3).
+ * coletor — acerto de cache não é ida à origem (contrato §3). É ENTRADA da lib:
+ * sob o contrato 2.0 (desde a 2.1.0) o render não o emite — a medição vai só à
+ * telemetria (blob11/double4/double5, `analytics.ts`).
  *
  * `retrieved_at` é o instante REAL da extração. Resposta de uma parte só (as tools
  * de catálogo, `search`): o dessa parte. Resposta que junta partes (`uis_get_data`:

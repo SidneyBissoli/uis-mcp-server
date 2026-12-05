@@ -74,7 +74,7 @@ npx wrangler d1 execute uis-catalog --remote --file=scripts/seed-uis-catalog.sql
 | `src/tools/errors.ts` | `toToolError`: erro de uso volta pedagógico; de origem, com status; o resto relança. Anexa a classe do erro |
 | `src/tools/index.ts` | Lista declarada das tools, presa ao servidor real por `tests/server.test.ts` (o SDK não expõe as registradas) |
 | `src/uis/api.ts` | Cliente da Data API: release corrente (`/versions/default`, KV 24 h) fixada em toda consulta |
-| `src/uis/upstream.ts` | Ponto único de rede (`@sbissoli/mcp-upstream`, desde a 1.1.0): timeout, retry, orçamento e a contagem do `retrieval` |
+| `src/uis/upstream.ts` | Ponto único de rede (`@sbissoli/mcp-upstream`, desde a 1.1.0): timeout, retry, orçamento e a contagem de obtenção (vai à telemetria) |
 | `src/uis/catalog.ts` / `catalog-memory.ts` | Busca no catálogo: D1 no Worker, memória no stdio — mesma semântica |
 | `src/uis/vocabulary.ts` | Vocabulário da pergunta × da fonte (enrollment → enrolment, spending → expenditure…) |
 | `src/uis/provenance.ts` | Contexto de proveniência (`@sbissoli/mcp-provenance`) |
@@ -84,12 +84,12 @@ Bindings (`wrangler.jsonc`): KV `UIS_CACHE`, D1 `CATALOG_DB` (`uis-catalog`), DO
 Analytics Engine `ANALYTICS`, `CF_VERSION_METADATA`. Auth: sem `API_KEY` configurada o acesso
 é aberto (`src/auth.ts`) — é assim em produção.
 
-**Proveniência:** toda resposta leva o envelope do contrato (a versão emitida é `contractVersion` em `PROVENANCE_OPTIONS`, `src/config.ts` — 1.3 desde a 1.7.0; quem a mostra ao cliente lê `provenance.contractVersion`); `revision` é sempre `current` (`UIS_REVISION`, `src/uis/provenance.ts`) e sai em todo `concise`; `notices` conta footnotes e as flags `magnitude`/`qualifier` em frase legível (`noticesFromUisRecords`, `src/tools/uis.ts`, frases da OpenAPI da UIS); `retrieved_at` é sempre o
+**Proveniência:** toda resposta leva o envelope do contrato (a versão emitida é `contractVersion` em `PROVENANCE_OPTIONS`, `src/config.ts` — 2.0 desde a 2.1.0, que tira o `retrieval` da resposta: a medição de obtenção vai só à telemetria, blob11/double4/double5; quem a mostra ao cliente lê `provenance.contractVersion`); `revision` é sempre `current` (`UIS_REVISION`, `src/uis/provenance.ts`) e sai em todo `concise`; `notices` conta footnotes e as flags `magnitude`/`qualifier` em frase legível (`noticesFromUisRecords`, `src/tools/uis.ts`, frases da OpenAPI da UIS); `retrieved_at` é sempre o
 instante REAL da extração (para o catálogo, o do seed, gravado em `uis_meta`; respostas do
 catálogo são `served_from_cache: true`). Resposta que junta partes (`uis_get_data`: release do KV +
 dados; `fetch`: + linha do catálogo) leva `field_sources` (uma entrada por parte, `parts` em
 `uisProvenance`), `retrieved_at` = o MAIS ANTIGO e `served_from_cache` = todas do cache — desde a
-1.5.1; o acerto de KV vai ao coletor por `recordCache` e NÃO conta no `retrieval`. `derived` é sempre `false`: o servidor não transforma
+1.5.1; o acerto de KV vai ao coletor por `recordCache` e NÃO conta como ida à origem. `derived` é sempre `false`: o servidor não transforma
 valores (README, "Behaviour and limits").
 
 ## Testes

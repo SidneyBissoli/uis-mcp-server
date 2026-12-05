@@ -235,11 +235,7 @@ para os códigos de país/região → `uis_get_data` com filtro de anos.
 Toda resposta carrega o **bloco de proveniência** do portfólio
 ([`@sbissoli/mcp-provenance`](https://www.npmjs.com/package/@sbissoli/mcp-provenance), modos
 `concise`/`detailed` pelo parâmetro `provenance_mode`) em três canais: `structuredContent`,
-`_meta` com namespace (`com.sidneybissoli.uis/*`) e rodapé de texto. O bloco traz
-`retrieval`, o diagnóstico de origem da chamada — quantas idas foram à Data API, quantas
-tentativas custaram, que anomalias foram superadas e se a resposta é `unstable` —, medido pelo
-fetch comum do portfólio ([`@sbissoli/mcp-upstream`](https://www.npmjs.com/package/@sbissoli/mcp-upstream));
-`null` quando a resposta não tocou a UIS (catálogo ou release em cache).
+`_meta` com namespace (`com.sidneybissoli.uis/*`) e rodapé de texto.
 
 ## Resources
 
@@ -281,8 +277,7 @@ gasta com "qual indicador, qual código":
   do teto de 100 mil em 0,9 s): 35 s por tentativa — dez vezes o pior caso legítimo e acima dos
   29 s do API Gateway da AWS que fica na frente da UIS —, até 3 tentativas em 5xx, 429 (honrando
   `Retry-After`) e falha de rede, 45 s no total por chamada. Timeout, HTTP 504, o 400 explicativo e
-  404 nunca se repetem. O que aconteceu sai no campo `retrieval` da proveniência; timeout e falha
-  de rede viram erro legível, não exceção crua.
+  404 nunca se repetem. Timeout e falha de rede viram erro legível, não exceção crua.
 - **`derived` é sempre `false`** — o servidor não transforma valores.
 - **Idioma: inglês; fuso: UTC** (a UIS publica os dados em inglês).
 

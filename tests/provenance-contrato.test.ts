@@ -1,5 +1,6 @@
 /**
- * A versão do contrato de proveniência que o servidor EMITE, e o terreno da v1.3.
+ * A versão do contrato de proveniência que o servidor EMITE (2.0 desde a 2.1.0), e o
+ * terreno da v1.3, que a 2.0 mantém.
  *
  * Por que este arquivo existe. A lib `@sbissoli/mcp-provenance` 0.4.0 publica o contrato
  * v1.3 mas emite 1.1 por padrão; o servidor escolhe a versão no contexto (contrato §8,
@@ -17,7 +18,9 @@
  *   canônico — chave que a lib não conhece some sem erro (contrato §8), então se assere a
  *   PRESENÇA;
  * - o esquema LISTADO recusar um bloco 1.3 completo, o que derrubaria toda chamada no dia
- *   em que o servidor ligar a 1.3 (foi o que um bloco transcrito à mão fez em 26/09).
+ *   em que o servidor ligar a 1.3 (foi o que um bloco transcrito à mão fez em 26/09);
+ * - ligar a 2.0 (desde a 2.1.0, 04/12/2026) tirar do fio mais que o `retrieval`: a 2.0 só
+ *   remove essa chave (a medição de obtenção vai à telemetria); as chaves da 1.3 ficam.
  */
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -58,10 +61,10 @@ function blocoDeDados(notices = noticesFromUisRecords([
 }
 
 describe("a versão do contrato é a escolhida pelo servidor", () => {
-  it("o servidor emite 1.3 — não o padrão da lib", () => {
-    expect(provenance.contractVersion).toBe("1.3");
+  it("o servidor emite 2.0 — não o padrão da lib", () => {
+    expect(provenance.contractVersion).toBe("2.0");
     expect(PROVENANCE_OPTIONS.contractVersion).toBe(provenance.contractVersion);
-    // Se o padrão da lib um dia for 1.3, o caso abaixo deixa de provar a origem.
+    // Se o padrão da lib um dia for 2.0, o caso abaixo deixa de provar a origem.
     expect(CONTRACT_VERSION).not.toBe(provenance.contractVersion);
   });
 
@@ -83,15 +86,14 @@ describe("a versão do contrato é a escolhida pelo servidor", () => {
   });
 });
 
-describe("contrato 1.3 no fio: revision sempre, notices quando há, derived nunca", () => {
-  it("o concise leva revision e notices, na ordem do schema", () => {
+describe("contrato 2.0 no fio: as chaves da 1.3 (revision sempre, notices quando há, derived nunca), sem retrieval", () => {
+  it("o concise leva revision e notices, na ordem do schema, e não leva retrieval", () => {
     const c = provenance.render(blocoDeDados(), "concise") as unknown as Record<string, unknown>;
     expect(Object.keys(c)).toEqual([
       "source",
       "source_url",
       "data_vintage",
       "retrieved_at",
-      "retrieval",
       "citation",
       "license",
       "notices",

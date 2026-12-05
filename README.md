@@ -241,11 +241,6 @@ Every response carries the portfolio's **provenance block**
 ([`@sbissoli/mcp-provenance`](https://www.npmjs.com/package/@sbissoli/mcp-provenance), modes
 `concise`/`detailed` via the `provenance_mode` parameter) on three channels:
 `structuredContent`, namespaced `_meta` (`com.sidneybissoli.uis/*`) and a text footer.
-The block includes `retrieval`, the origin diagnostic of the call — how many
-requests went to the Data API, how many attempts they took, which anomalies were overcome and
-whether the answer is `unstable` — measured by the portfolio's common fetch
-([`@sbissoli/mcp-upstream`](https://www.npmjs.com/package/@sbissoli/mcp-upstream)); `null`
-when the answer did not touch the UIS (catalogue or cached release).
 
 ## Resources
 
@@ -286,8 +281,8 @@ indicator, which code":
   the 100k-cap 400 in 0.9 s): 35 s per attempt — ten times the worst legitimate case and above the
   29 s of the AWS API Gateway in front of the UIS —, up to 3 attempts on 5xx, 429 (honouring
   `Retry-After`) and network errors, 45 s in total per call. Timeouts, HTTP 504, the explanatory
-  400 and 404 are never retried. What happened is reported in the provenance `retrieval` field;
-  a timeout or network failure becomes a readable error, not a raw exception.
+  400 and 404 are never retried. A timeout or network failure becomes a readable error, not a raw
+  exception.
 - **`derived` is always `false`** — the server does not transform values.
 - **Language: English; timezone: UTC** (UIS data is published in English).
 

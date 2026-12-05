@@ -1,17 +1,18 @@
 /**
- * A medição de OBTENÇÃO na linha de telemetria (blob11/double4/double5) — tempo 1 do
- * contrato de proveniência 2.0 (04/12/2026, 1.12.0).
+ * A medição de OBTENÇÃO na linha de telemetria (blob11/double4/double5) — contrato de
+ * proveniência 2.0 (tempo 1 na 2.0.0, ligado na 2.1.0, 04/12/2026).
  *
  * O que este arquivo guarda. O contrato 2.0 tira o `retrieval` (idas à origem, tentativas,
  * anomalias superadas) da resposta e o manda à telemetria, nas posições fixas do portfólio
- * (`colunasDeObtencao`, `@sbissoli/mcp-telemetry` 0.2.0). No tempo 1 o fio NÃO muda: a
- * resposta continua com o `retrieval` e a telemetria passa a levar a MESMA medição. A
+ * (`colunasDeObtencao`, `@sbissoli/mcp-telemetry` 0.2.0). No tempo 1 o fio não mudou e a
+ * telemetria passou a levar a MESMA medição; desde o tempo 2 a resposta sai SEM `retrieval`
+ * e a telemetria é o único lugar da medição. A
  * dificuldade é a ponte: a linha é gravada depois que o coletor da chamada fechou (no
  * `finally` de `withUsage`; no `search`/`fetch`, pelo `record` do `@sbissoli/mcp-search`,
  * depois do handler). Por isso os casos atravessam o servidor REAL, de ponta a ponta, com a
  * rede dublada: (a) chamada que foi à origem — com um 503 superado — grava a medição real;
- * (b) chamada sem ida grava "", 0, 0; (c) o `structuredContent` continua levando o
- * `retrieval`, igual ao gravado, sob o contrato de hoje.
+ * (b) chamada sem ida grava "", 0, 0; (c) o `structuredContent` sai SEM `retrieval`, sob o
+ * contrato 2.0, enquanto a linha leva a medição.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -82,8 +83,6 @@ async function linhaDe(pontos: Ponto[], tool: string): Promise<Ponto> {
   return linhas[0]!;
 }
 
-type Retrieval = { requests: number; attempts: number; anomalies?: Array<{ kind: string; count: number }> };
-
 function provenanceDe(r: unknown): Record<string, unknown> {
   return (r as { structuredContent: { provenance: Record<string, unknown> } }).structuredContent.provenance;
 }
@@ -115,13 +114,14 @@ describe("telemetria de obtenção: a medição da chamada chega a blob11/double
       expect(linha.blobs?.[10]).toBe("http_5xx:1");
       expect(linha.doubles).toEqual([0, 0, 0, 2, 3]);
 
-      // (c) No tempo 1 o fio não muda: o `retrieval` continua na resposta, sob o contrato
-      // emitido hoje, e é a MESMA medição que foi à telemetria.
+      // (c) Contrato 2.0: a medição acima está SÓ na telemetria — a resposta (structured,
+      // texto e _meta) não leva `retrieval` nem a linha "Obtenção instável"/"unstable".
+      expect(PROVENANCE_OPTIONS.contractVersion).toBe("2.0");
       const p = provenanceDe(r);
-      expect(p.contract_version).toBe(PROVENANCE_OPTIONS.contractVersion);
-      const ret = p.retrieval as Retrieval;
-      expect(ret).toMatchObject({ requests: 2, attempts: 3 });
-      expect(ret.anomalies).toEqual([{ kind: "http_5xx", count: 1 }]);
+      expect(p.contract_version).toBe("2.0");
+      expect(p).not.toHaveProperty("retrieval");
+      const fio = JSON.stringify({ content: r.content, _meta: r._meta });
+      expect(fio).not.toMatch(/retrieval|unstable|http_5xx/i);
     } finally {
       await client.close();
     }
@@ -135,11 +135,11 @@ describe("telemetria de obtenção: a medição da chamada chega a blob11/double
       expect(r.isError).toBeFalsy();
 
       const linha = await linhaDe(pontos, "search");
-      const ret = provenanceDe(r).retrieval as Retrieval;
-      // O catálogo em memória foi baixado nesta chamada: houve ida, e a linha diz o mesmo que o fio.
-      expect(ret.requests).toBeGreaterThan(0);
+      // O catálogo em memória foi baixado nesta chamada (indicadores + release): a linha
+      // mede as duas idas; o fio não leva a medição.
+      expect(provenanceDe(r)).not.toHaveProperty("retrieval");
       expect(linha.blobs?.[10]).toBe("");
-      expect(linha.doubles).toEqual([0, 0, 0, ret.requests, ret.attempts]);
+      expect(linha.doubles).toEqual([0, 0, 0, 2, 2]);
     } finally {
       await client.close();
     }
