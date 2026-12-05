@@ -2,8 +2,7 @@
 /**
  * Regenera os blocos `tools`, `resources` e `prompts` de lhm.plugin.json
  * (a ficha do LobeHub) a partir da superfície REAL do servidor — o mesmo
- * dump normalizado de scripts/dump-surface.mjs --stdio que alimenta os
- * baselines/ — e sincroniza `version` com package.json.
+ * dump normalizado de scripts/dump-surface.mjs --stdio — e sincroniza `version` com package.json.
  *
  * POR QUE EXISTE (2026-09-26). O LobeHub NÃO relê o repositório nem o npm: a
  * ficha só muda quando `lhm plugin update` publica este manifesto. A ficha do
