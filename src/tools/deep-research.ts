@@ -368,34 +368,16 @@ export function deepResearchHandlers(env: Env) {
 
 // ==================== REGISTRATION ====================
 
-/**
- * O servidor como o pacote o vê: cada handler que ele registra roda INTEIRO dentro do
- * coletor de rede da chamada — inclusive o `record` que o pacote chama depois do handler.
- *
- * Por quê: desde o tempo 1 do contrato 2.0 (04/12/2026) a linha de telemetria da chamada
- * leva a medição de obtenção (`blob11`/`double4`/`double5`, `analytics.ts`), e o `record`
- * de `search`/`fetch` é chamado pelo `@sbissoli/mcp-search` DEPOIS que `search`/`fetch`
- * deste módulo devolveram — fora do `withUpstreamCall` deles, onde `currentRetrieval()` já
- * não vê nada. Abrindo o coletor um nível acima, o `record` roda dentro do mesmo escopo e
- * lê a medição da própria chamada (o `withUpstreamCall` dos handlers reusa este coletor).
- * Só `registerTool` é interceptado; o resto passa direto ao servidor.
- */
-function comColetorPorChamada(server: McpServer): McpServer {
-  type Registrar = (nome: string, config: unknown, cb: (...a: unknown[]) => unknown) => unknown;
-  return new Proxy(server, {
-    get(alvo, prop, receptor) {
-      if (prop !== "registerTool") return Reflect.get(alvo, prop, receptor);
-      return (nome: string, config: unknown, cb: (...a: unknown[]) => unknown) =>
-        (alvo.registerTool as unknown as Registrar).call(alvo, nome, config, (...a: unknown[]) =>
-          withUpstreamCall(async () => cb(...a)),
-        );
-    },
-  });
-}
-
 export function registerDeepResearchTools(server: McpServer, env: Env, record: RecordUsage): void {
-  registerFromPackage(comColetorPorChamada(server), {
+  registerFromPackage(server, {
     ...deepResearchHandlers(env),
+    // Cada chamada de `search`/`fetch` roda INTEIRA dentro do coletor de rede da chamada —
+    // o handler e o `record` que o pacote chama depois dele (opção do mcp-search 0.11.0).
+    // Por quê: desde o tempo 1 do contrato 2.0 (04/12/2026) a linha de telemetria leva a
+    // medição de obtenção (`blob11`/`double4`/`double5`, `analytics.ts`), lida pelo `record`
+    // com `currentRetrieval()`; fora do coletor ela não veria nada. O `withUpstreamCall` dos
+    // handlers reusa este coletor. Substitui o Proxy local sobre `registerTool` da 2.0.0.
+    withinCall: (run) => withUpstreamCall(run),
     locale: "en",
     // O catálogo da UIS só tem nomes em inglês: a description prometia "Portuguese or English" e
     // `search "alfabetização"` devolvia lista vazia (sonda de 03/12/2026; opção do mcp-search 0.10.0).
@@ -416,7 +398,7 @@ export function registerDeepResearchTools(server: McpServer, env: Env, record: R
     // a lê antes deste e da frase.
     classifyThrown,
     // A forma do pacote + a medição de obtenção, lida aqui: o `record` roda dentro do
-    // coletor aberto por `comColetorPorChamada` (ver acima).
+    // coletor aberto por `withinCall` (ver acima).
     record: (kind, name, forma) =>
       record(kind, name, { params: "", classe: "", ...forma, obtencao: currentRetrieval() }),
   });

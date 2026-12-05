@@ -8,6 +8,21 @@ Registry; a superfície de cada versão está em `baselines/`.
 
 ## [Unreleased]
 
+## [2.0.1] — 2026-12-04
+
+### Changed
+
+- **`search`/`fetch` medem a obtenção pela opção `withinCall` do `@sbissoli/mcp-search` 0.11.0,
+  no lugar do Proxy local.** Na 2.0.0 o `record` que o pacote chama depois do handler rodava fora
+  do coletor de rede, e entrou um Proxy sobre `registerTool` (`comColetorPorChamada`) para abrir o
+  coletor um nível acima. O pacote agora aceita `withinCall`, que envolve o handler E o `record`;
+  o servidor passa `withUpstreamCall` e o Proxy saiu. A telemetria grava a mesma medição
+  (`tests/telemetria-obtencao.test.ts` segue verde sem o Proxy e falha sem o `withinCall`); a
+  superfície MCP não muda.
+- `@sbissoli/mcp-telemetry` 0.2.1: `ObtencaoMedida.anomalies` aceita `undefined` explícito, e a
+  cópia campo a campo da medição antes de `colunasDeObtencao` (`src/analytics.ts`), que só existia
+  por causa do tipo, saiu.
+
 ## [2.0.0] — 2026-12-04
 
 ### Changed
