@@ -1,8 +1,8 @@
 {
   "$comentario": "Impressão digital da superfície (@sbissoli/mcp-surface). Não editar à mão: `npm run surface:lock` regrava, e só aceita superfície nova sob versão nova.",
   "declarada": {
-    "versao": "2.0.0",
-    "sha256": "d0531b83389a18a06b47da1313d010b83ed2aff384a267d60c86ceb4cf4ef808",
+    "versao": "2.1.0",
+    "sha256": "793ac3111c98467f8808be69b486b48f1539eac4f70ec8f0298b63036da740c2",
     "conteudo": {
       "initialize": {
         "capabilities": {
@@ -48,7 +48,7 @@
           "uri": "uis://reference/key-indicators"
         },
         {
-          "description": "Meaning of every provenance field returned with the data (source_url, data_vintage, retrieved_at, retrieval, license, citation, derived) and how to cite the UIS correctly, including what CC BY-SA ShareAlike requires downstream.",
+          "description": "Meaning of every provenance field returned with the data (source_url, data_vintage, retrieved_at, license, citation, derived) and how to cite the UIS correctly, including what CC BY-SA ShareAlike requires downstream.",
           "mimeType": "text/markdown",
           "name": "uis-provenance",
           "title": "Provenance and citation contract",
@@ -637,7 +637,7 @@
                     "type": "object"
                   }
                 ],
-                "description": "Provenance block of the portfolio. concise (default): source, source_url, data_vintage, retrieved_at, retrieval, citation, license, plus optional keys only when there is something to say (field_sources, notices, derived/derivation_note, revision); detailed: the full canonical block (dataset, dimension_key, notices, served_from_cache, ...). retrieval is the origin diagnostic of this call — requests made to the UIS Data API, attempts including retries, anomalies overcome (timeout, network, rate_limited, http_5xx, http_4xx, malformed_body) and unstable (true when anything had to be retried: treat the figures as obtained with difficulty); null when nothing was fetched from the UIS (catalogue or cached answer)"
+                "description": "Provenance block of the portfolio. concise (default): source, source_url, data_vintage, retrieved_at, citation, license, plus optional keys only when there is something to say (field_sources, notices, derived/derivation_note, revision); detailed: the full canonical block (dataset, dimension_key, notices, served_from_cache, ...)"
               },
               "text": {
                 "description": "Full readable content of the document (Markdown)",
@@ -1232,7 +1232,7 @@
                     "type": "object"
                   }
                 ],
-                "description": "Provenance block of the portfolio. concise (default): source, source_url, data_vintage, retrieved_at, retrieval, citation, license, plus optional keys only when there is something to say (field_sources, notices, derived/derivation_note, revision); detailed: the full canonical block (dataset, dimension_key, notices, served_from_cache, ...). retrieval is the origin diagnostic of this call — requests made to the UIS Data API, attempts including retries, anomalies overcome (timeout, network, rate_limited, http_5xx, http_4xx, malformed_body) and unstable (true when anything had to be retried: treat the figures as obtained with difficulty); null when nothing was fetched from the UIS (catalogue or cached answer)"
+                "description": "Provenance block of the portfolio. concise (default): source, source_url, data_vintage, retrieved_at, citation, license, plus optional keys only when there is something to say (field_sources, notices, derived/derivation_note, revision); detailed: the full canonical block (dataset, dimension_key, notices, served_from_cache, ...)"
               },
               "results": {
                 "description": "Matching documents, in relevance order",
@@ -1910,7 +1910,7 @@
                     "type": "object"
                   }
                 ],
-                "description": "Provenance block of the portfolio. concise (default): source, source_url, data_vintage, retrieved_at, retrieval, citation, license, plus optional keys only when there is something to say (field_sources, notices, derived/derivation_note, revision); detailed: the full canonical block (dataset, dimension_key, notices, served_from_cache, ...). retrieval is the origin diagnostic of this call — requests made to the UIS Data API, attempts including retries, anomalies overcome (timeout, network, rate_limited, http_5xx, http_4xx, malformed_body) and unstable (true when anything had to be retried: treat the figures as obtained with difficulty); null when nothing was fetched from the UIS (catalogue or cached answer)"
+                "description": "Provenance block of the portfolio. concise (default): source, source_url, data_vintage, retrieved_at, citation, license, plus optional keys only when there is something to say (field_sources, notices, derived/derivation_note, revision); detailed: the full canonical block (dataset, dimension_key, notices, served_from_cache, ...)"
               },
               "rows": {
                 "description": "Raw UIS records, one per indicator, geo unit and year; value is untransformed",
@@ -2610,7 +2610,7 @@
                     "type": "object"
                   }
                 ],
-                "description": "Provenance block of the portfolio. concise (default): source, source_url, data_vintage, retrieved_at, retrieval, citation, license, plus optional keys only when there is something to say (field_sources, notices, derived/derivation_note, revision); detailed: the full canonical block (dataset, dimension_key, notices, served_from_cache, ...). retrieval is the origin diagnostic of this call — requests made to the UIS Data API, attempts including retries, anomalies overcome (timeout, network, rate_limited, http_5xx, http_4xx, malformed_body) and unstable (true when anything had to be retried: treat the figures as obtained with difficulty); null when nothing was fetched from the UIS (catalogue or cached answer)"
+                "description": "Provenance block of the portfolio. concise (default): source, source_url, data_vintage, retrieved_at, citation, license, plus optional keys only when there is something to say (field_sources, notices, derived/derivation_note, revision); detailed: the full canonical block (dataset, dimension_key, notices, served_from_cache, ...)"
               },
               "showing": {
                 "description": "Geo units returned in this page",
@@ -3301,7 +3301,7 @@
                     "type": "object"
                   }
                 ],
-                "description": "Provenance block of the portfolio. concise (default): source, source_url, data_vintage, retrieved_at, retrieval, citation, license, plus optional keys only when there is something to say (field_sources, notices, derived/derivation_note, revision); detailed: the full canonical block (dataset, dimension_key, notices, served_from_cache, ...). retrieval is the origin diagnostic of this call — requests made to the UIS Data API, attempts including retries, anomalies overcome (timeout, network, rate_limited, http_5xx, http_4xx, malformed_body) and unstable (true when anything had to be retried: treat the figures as obtained with difficulty); null when nothing was fetched from the UIS (catalogue or cached answer)"
+                "description": "Provenance block of the portfolio. concise (default): source, source_url, data_vintage, retrieved_at, citation, license, plus optional keys only when there is something to say (field_sources, notices, derived/derivation_note, revision); detailed: the full canonical block (dataset, dimension_key, notices, served_from_cache, ...)"
               },
               "showing": {
                 "description": "Indicators returned in this page",

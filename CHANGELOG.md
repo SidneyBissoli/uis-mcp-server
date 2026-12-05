@@ -8,6 +8,26 @@ Registry; a superfície de cada versão está em `baselines/`.
 
 ## [Unreleased]
 
+## [2.1.0] — 2026-12-04
+
+### Changed
+
+- **Liga o contrato de proveniência 2.0** (`contractVersion: "2.0"` em `PROVENANCE_OPTIONS`,
+  `src/config.ts`; tempo 2 do rollout aberto na 2.0.0). A medição de obtenção (`retrieval`: idas à
+  origem, tentativas, anomalias superadas) sai da resposta — do `concise`, do `detailed`, do rodapé
+  e do `_meta` — e fica só na telemetria (`blob11`/`double4`/`double5`, gravadas desde a 2.0.0 com a
+  mesma medição). `contract_version` passa a `"2.0"`; as demais chaves da 1.3 (`revision`,
+  `notices`, `field_sources`) não mudam. **Minor**: a chave removida já era declarada opcional no
+  `outputSchema` desde a 2.0.0.
+- Textos do servidor sem `retrieval`: a descrição do bloco no `outputSchema`, a resource
+  `uis://guide/provenance` (o item `retrieval` saiu, e a descrição da resource), o README e o
+  LEIA-ME.
+- Testes: `tests/upstream.test.ts` e `tests/retrieved-at-mais-antigo.test.ts` conferem a mesma
+  contagem de idas e tentativas, agora lida da linha de telemetria (ou do coletor) e com a
+  ausência de `retrieval` no fio; `tests/telemetria-obtencao.test.ts` prova que a resposta sai sem
+  `retrieval` (nem `unstable`/`http_5xx` no texto ou no `_meta`) enquanto a linha leva a medição;
+  `tests/provenance-contrato.test.ts` prende a versão emitida em 2.0.
+
 ## [2.0.1] — 2026-12-04
 
 ### Changed

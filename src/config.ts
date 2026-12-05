@@ -13,7 +13,7 @@ export const SERVER_CONFIG = {
   /** Nome curto do servidor (handshake MCP, /status, landing). */
   name: "uis-mcp-server",
   /** Versão do servidor — manter em sincronia com package.json. */
-  version: "2.0.1",
+  version: "2.1.0",
   /** Título de exibição (clientes MCP mostram ao usuário). */
   title: "UNESCO UIS Education Statistics MCP",
   /**
@@ -89,13 +89,16 @@ export const SERVER_CONFIG = {
  * vazio, quando não há. `derived` nunca: o servidor não transforma valores. Da 1.2 segue
  * o `field_sources` nas respostas que fundem sub-fontes (`uis_get_data`: release + dados;
  * `fetch` com amostra: catálogo + release + dados), com o topo = o instante mais antigo.
+ * Emite a 2.0 desde a 2.1.0 (04/12/2026, tempo 2; o tempo 1 foi a 2.0.0): a 2.0 só tira o
+ * `retrieval` da resposta (concise, detailed e rodapé) — a medição de obtenção é do
+ * construtor e vai à telemetria (blob11/double4/double5, `analytics.ts`). O resto da 1.3 fica.
  * Quem mostra a versão ao cliente lê `provenance.contractVersion`, nunca um literal.
  */
 export const PROVENANCE_OPTIONS: ProvenanceContextOptions = {
   metaNamespace: "com.sidneybissoli.uis",
   locale: "en",
   timezone: "utc",
-  contractVersion: "1.3",
+  contractVersion: "2.0",
 };
 
 /**
