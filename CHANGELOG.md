@@ -4,7 +4,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões
 seguem o `package.json` (espelhado em `server.json` e `src/config.ts` pelo hook
 `version`). Uma versão = um deploy em `https://uis.sidneybissoli.com` e, desde
 a 0.4.0, uma publicação no npm (`uis-mcp-server`, runtime stdio) e no MCP
-Registry; a superfície de cada versão está em `baselines/`.
+Registry; a superfície de cada versão está travada em `surface.lock.json`.
 
 ## [Unreleased]
 

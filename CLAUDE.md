@@ -148,7 +148,8 @@ explica no cabeçalho):
 `surface.lock.json` (`@sbissoli/mcp-surface`) guarda duas seções, cada uma com a versão em que
 foi travada e o sha256: `declarada` (initialize + tools + resources + templates + prompts, do
 `buildServer`) e `semToken` (quem responde sem credencial em `POST /mcp` e
-`POST /mcp/uso-proprio`, com `API_KEY` ausente e presente). **Mudou a superfície sem subir a
+`POST /mcp/uso-proprio`, com `API_KEY` ausente e presente). A superfície se registra só
+nela (`npm run surface:lock`), conferida contra o ar no deploy (`mcp-surface verificar`). **Mudou a superfície sem subir a
 versão = teste vermelho, e o deploy não roda.** Fluxo: `npm version <nível>
 --no-git-tag-version` → `npm run surface:lock` → commitar a trava e o `server.json` juntos.
 

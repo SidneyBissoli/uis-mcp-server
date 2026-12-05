@@ -5,7 +5,7 @@ dist
 .env
 .dev.vars
 .mcpregistry_*
-baselines
+docs
 evals
 security
 tests
