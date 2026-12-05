@@ -158,16 +158,7 @@ function writeToolCall(
 ): void {
   try {
     // Sem medição (protocolo, cache, catálogo): "", 0, 0 — nunca lança.
-    // (`anomalies` só entra quando existe: o tipo do pacote é estrito com opcionais.)
-    const o = colunasDeObtencao(
-      obtencao
-        ? {
-            requests: obtencao.requests,
-            attempts: obtencao.attempts,
-            ...(obtencao.anomalies ? { anomalies: obtencao.anomalies } : {}),
-          }
-        : null,
-    );
+    const o = colunasDeObtencao(obtencao ?? null);
     analytics.writeDataPoint({
       // Índice de baixa cardinalidade → GROUP BY barato no SQL do AE.
       indexes: [name],
