@@ -8,6 +8,11 @@ Registry; a superfície de cada versão está travada em `surface.lock.json`.
 
 ## [Unreleased]
 
+### Changed
+
+- **Sentinela dos `overrides` do npm**, pela peça comum (`@sbissoli/mcp-tool-tests` 0.6.0, `suiteDosOverrides`): o teste `overrides-sentinela.test.ts` reprova, dizendo qual remover, quando o terceiro consertou e um override ficou redundante, ou ninguém mais puxa a dependência. Todo remendo de terceiro passa a ter quem avise que pode sair (pedido do dono, 05/12/2026).
+- **Removido o override `sharp`**: a sentinela, na estreia, mostrou que todo pacote que o puxa já pede dentro da faixa consertada; o miniflare passou a fixar o `sharp` 0.35.5, acima do piso 0.35.4 que o override garantia (GHSA-rgj7-g3m4-5g8c, libheif; override de 09/09/2026, "a remover quando o miniflare soltar pin novo"). Dev-only: sai o 0.35.6 que o override puxava e entra o 0.35.5 do pin, dentro da faixa consertada.
+
 ## [2.1.0] — 2026-12-04
 
 ### Changed
