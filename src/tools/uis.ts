@@ -409,8 +409,8 @@ export function registerUisTools(server: McpServer, env: Env, record: RecordUsag
         "graduation→completion, girls/boys→female/male); when that happens the response says so " +
         "in vocabulary_notes. Returns indicator codes to use with uis_get_data, plus each " +
         "indicator's data availability (years, record count). Searches the catalogue only — it " +
-        "does not return statistical values (use uis_get_data); ILO labour statistics live in " +
-        "the sibling ILOSTAT MCP server.",
+        "does not return statistical values (use uis_get_data). General " +
+        "labour-market statistics are not covered.",
       inputSchema: z.object({
         query: z.string().min(1).describe('Keywords, matched against indicator name and code, AND between terms (e.g. "literacy rate youth")'),
         theme: z
@@ -491,7 +491,7 @@ export function registerUisTools(server: McpServer, env: Env, record: RecordUsag
         "indicator codes (from uis_search_indicators, up to 25), geo unit codes (from " +
         "uis_list_geo_units) and year range. Set include_footnotes for per-record source notes. " +
         "Returns raw UIS records only — it does not aggregate, convert or otherwise transform " +
-        "values; ILO labour statistics live in the sibling ILOSTAT MCP server. " +
+        "values. General labour-market statistics are not covered. " +
         `Returns at most ${UIS_LIMITS.rowsMax} records per call (default ${UIS_LIMITS.rowsDefault}), ordered by ` +
         "indicator, geo unit and year: page with offset (total_rows, has_more, next_offset). Selections above " +
         `${UIS_LIMITS.maxRecordsPerResponse.toLocaleString("en-US")} records are rejected with the count — narrow by geo unit or years. A code that does not ` +

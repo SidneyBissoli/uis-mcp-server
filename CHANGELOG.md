@@ -8,6 +8,12 @@ Registry; a superfície de cada versão está travada em `surface.lock.json`.
 
 ## [Unreleased]
 
+## [2.2.1] — 2026-12-16
+
+### Changed
+
+- **Descrições de `uis_search_indicators` e `uis_get_data` sem menção a outro servidor**: em vez de apontar o servidor irmão do ILOSTAT, dizem só que estatísticas gerais do mercado de trabalho não são cobertas. A política do Claude Connectors Directory pede descrições sem instrução sobre outras ferramentas.
+
 ## [2.2.0] — 2026-12-16
 
 ### Added
