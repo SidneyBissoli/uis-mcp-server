@@ -26,6 +26,30 @@ import type { RecordUsage } from "./usage-core.js";
 export { provenance } from "./uis/provenance.js";
 export { withUsage } from "./usage-wrap.js";
 
+/**
+ * Copia o `title` de cada tool para `annotations.title`, no registro.
+ *
+ * O Claude Connectors Directory lê o título nas anotações (política 5E) e aponta
+ * "Missing title annotation" em quem só declara o da tool. Um ponto só: os dois
+ * nunca divergem, e `search`/`fetch` entram junto — o `@sbissoli/mcp-search`
+ * registra as duas com um único objeto de anotações.
+ */
+function mirrorTitleIntoAnnotations(server: McpServer): void {
+  type RegisterArgs = Parameters<McpServer["registerTool"]>;
+  const registerTool = server.registerTool.bind(server) as (
+    ...args: RegisterArgs
+  ) => ReturnType<McpServer["registerTool"]>;
+  const withTitle = (...[name, config, handler]: RegisterArgs) =>
+    registerTool(
+      name,
+      config.title === undefined
+        ? config
+        : { ...config, annotations: { ...config.annotations, title: config.title } },
+      handler,
+    );
+  server.registerTool = withTitle as McpServer["registerTool"];
+}
+
 export function buildServer(env: Env, record: RecordUsage = () => {}): McpServer {
   const server = new McpServer(
     {
@@ -55,6 +79,7 @@ export function buildServer(env: Env, record: RecordUsage = () => {}): McpServer
   // falha ao construir e não meio-construído.
   announceServedVersions(server);
 
+  mirrorTitleIntoAnnotations(server);
   registerUisTools(server, env, record);
   // `search`/`fetch` (ChatGPT Deep Research) — as únicas sem prefixo `uis_`;
   // nome fixado pela OpenAI. Ver src/tools/deep-research.ts.

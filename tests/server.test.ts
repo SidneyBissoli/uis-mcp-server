@@ -7,16 +7,20 @@ import { TOOL_NAMES } from "../src/tools/index.js";
 import type { UsageKind } from "../src/usage-core.js";
 
 /** O `tools/list` do servidor real, pelo transporte em memória. */
-async function toolsServidas(): Promise<string[]> {
+async function listarTools() {
   const server = buildServer({});
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: "server-test", version: "0.0.0" });
   await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
   try {
-    return (await client.listTools()).tools.map((t) => t.name);
+    return (await client.listTools()).tools;
   } finally {
     await client.close();
   }
+}
+
+async function toolsServidas(): Promise<string[]> {
+  return (await listarTools()).map((t) => t.name);
 }
 
 describe("buildServer", () => {
@@ -30,6 +34,13 @@ describe("buildServer", () => {
 
   it("a lista declarada (src/tools/index.ts) é exatamente o que o servidor serve", async () => {
     expect([...TOOL_NAMES].sort()).toEqual((await toolsServidas()).sort());
+  });
+
+  it("toda tool repete o title em annotations.title (o Claude Connectors Directory lê ali)", async () => {
+    for (const tool of await listarTools()) {
+      expect(tool.title, tool.name).toBeTruthy();
+      expect(tool.annotations?.title, tool.name).toBe(tool.title);
+    }
   });
 
   it("toda tool tem o prefixo de serviço uis_, salvo search/fetch (nome fixado pela OpenAI)", () => {

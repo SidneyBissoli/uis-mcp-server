@@ -8,6 +8,12 @@ Registry; a superfície de cada versão está travada em `surface.lock.json`.
 
 ## [Unreleased]
 
+## [2.2.0] — 2026-12-16
+
+### Added
+
+- **`annotations.title` em todas as tools**, igual ao `title` de cada uma. O Claude Connectors Directory lê o título ali (política do diretório, item 5E). O valor é copiado num ponto só (`mirrorTitleIntoAnnotations`, em `src/server.ts`), então os dois não divergem, e `search`/`fetch` entram junto.
+
 ### Changed
 
 - **`PRIVACY.md` completa**: passa a dizer o que a telemetria por chamada grava (tool, desfecho e classe do erro, nomes dos parâmetros, país e organização da rede, idas ao UIS), sem IP nem conteúdo de consulta. O que se grava não mudou.
