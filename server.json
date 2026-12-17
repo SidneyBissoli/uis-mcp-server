@@ -42,7 +42,7 @@
         "spec": "https://github.com/SidneyBissoli/mcp-br-commons/blob/main/packages/mcp-surface/SPEC.md",
         "endpoint": "https://uis.sidneybissoli.com/mcp",
         "declared": {
-          "sha256": "ff6958a89780af152e049736e17c78a05f96e69f662e6ab8601bbadcce7cf1a0",
+          "sha256": "0ef7d55755dafc89f31dc80fa5c80ea23cb6e94598dddbd112b8abb45070f98b",
           "lockedAt": "2.2.1"
         },
         "anonymous": {
