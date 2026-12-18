@@ -90,7 +90,7 @@ Versions measured on 2026-10-02.
 
 | Tool | What it is | When to prefer it |
 | --- | --- | --- |
-| **uis-mcp-server** (this) | Remote MCP server, hosted, nothing to install: 5 tools over the ~5,060 UIS indicators, with a provenance block per answer | The question is asked in an assistant (Claude, ChatGPT, Cursor, Claude Code) and the answer has to be auditable |
+| **uis-mcp-server** (this) | Remote MCP server, hosted, nothing to install: 5 tools over the ~5,500 UIS indicators, with a provenance block per answer | The question is asked in an assistant (Claude, ChatGPT, Cursor, Claude Code) and the answer has to be auditable |
 | [uisapi](https://cran.r-project.org/package=uisapi) 0.1.1 (R, CRAN) | Community R client of the UIS Data API (not by UIS staff); also lists the bulk files | You are in R and want UIS series in a data frame for analysis |
 | [unesco-reader](https://pypi.org/project/unesco-reader/) 3.1.1 (Python, PyPI) | Community Python client of the UIS Data API | Your pipeline is Python |
 | [global-education-mcp](https://github.com/malkreide/global-education-mcp) 0.4.0 (MCP, Python) | Another MCP server: UIS Data API plus the OECD *Education at a Glance* API | You want UIS and OECD education data side by side in one local server |
@@ -166,7 +166,7 @@ the `uis_*` tools. Point the connector at the hosted endpoint, no key required:
 https://uis.sidneybissoli.com/mcp
 ```
 
-`search` ranks the query against the full UIS catalogue (~5,060 indicators — education,
+`search` ranks the query against the full UIS catalogue (~5,500 indicators — education,
 science/R&D, culture, demographic context) and returns `{ id, title, url }` (`ind:<code>`, e.g.
 `ind:ROFST.1.CP`); `fetch` returns the indicator as readable Markdown — name, theme, Data Browser
 group and framework, available years, a data sample (Brazil and the SDG world aggregate, last five
@@ -228,8 +228,8 @@ builds this runtime (used by the Glama registry).
 
 | Tool | What it does | Source |
 |---|---|---|
-| `uis_search_indicators` | keyword search over ~5,060 indicators (4 themes) with data availability; translates the user's word to UNESCO's and says so (`vocabulary_notes`); paginated by `offset` | local catalogue (no upstream call) |
-| `uis_list_geo_units` | 462 country and regional codes (NATIONAL/REGIONAL); paginated by `offset` | local catalogue (no upstream call) |
+| `uis_search_indicators` | keyword search over ~5,500 indicators (4 themes) with data availability; translates the user's word to UNESCO's and says so (`vocabulary_notes`); paginated by `offset` | local catalogue (no upstream call) |
+| `uis_list_geo_units` | ~470 country and regional codes (NATIONAL/REGIONAL); paginated by `offset` | local catalogue (no upstream call) |
 | `uis_get_data` | records by indicator, geo unit and years, optional footnotes | 1 live Data API call per query (pinned release) |
 | `search` | ChatGPT Deep Research contract: ranks a query against the full catalogue, returns `{ id, title, url }` (`ind:<code>`) | in-memory index built from the local catalogue (24 h) |
 | `fetch` | ChatGPT Deep Research contract: one indicator as readable Markdown (catalogue entry + data sample) with the public Data Browser page as `url` | local catalogue + 1 Data API call (sample) |

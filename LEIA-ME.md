@@ -87,7 +87,7 @@ do assistente, com fonte, release de dados e licença grudadas na resposta. Vers
 
 | Ferramenta | O que é | Quando preferir |
 | --- | --- | --- |
-| **uis-mcp-server** (este) | Servidor MCP remoto, hospedado, nada para instalar: 5 ferramentas sobre os ~5.060 indicadores da UIS, com bloco de proveniência por resposta | A pergunta é feita num assistente (Claude, ChatGPT, Cursor, Claude Code) e a resposta precisa ser auditável |
+| **uis-mcp-server** (este) | Servidor MCP remoto, hospedado, nada para instalar: 5 ferramentas sobre os ~5.500 indicadores da UIS, com bloco de proveniência por resposta | A pergunta é feita num assistente (Claude, ChatGPT, Cursor, Claude Code) e a resposta precisa ser auditável |
 | [uisapi](https://cran.r-project.org/package=uisapi) 0.1.1 (R, CRAN) | Cliente R comunitário da UIS Data API (não é da equipe da UIS); também lista os arquivos em lote | Você está em R e quer as séries da UIS num data frame, para analisar |
 | [unesco-reader](https://pypi.org/project/unesco-reader/) 3.1.1 (Python, PyPI) | Cliente Python comunitário da UIS Data API | Seu pipeline é Python |
 | [global-education-mcp](https://github.com/malkreide/global-education-mcp) 0.4.0 (MCP, Python) | Outro servidor MCP: UIS Data API mais a API *Education at a Glance* da OCDE | Você quer dados de educação da UIS e da OCDE lado a lado num servidor local |
@@ -162,7 +162,7 @@ ferramentas `uis_*`. Aponte o conector para o endpoint hospedado, sem chave:
 https://uis.sidneybissoli.com/mcp
 ```
 
-`search` ranqueia a consulta contra o catálogo inteiro da UIS (~5.060 indicadores — educação,
+`search` ranqueia a consulta contra o catálogo inteiro da UIS (~5.500 indicadores — educação,
 ciência/P&D, cultura, contexto demográfico) e devolve `{ id, title, url }` (`ind:<code>`, ex.:
 `ind:ROFST.1.CP`); `fetch` devolve o indicador em Markdown legível — nome, tema, grupo e framework
 do Data Browser, anos disponíveis, uma amostra dos dados (Brasil e o agregado mundial dos ODS,
@@ -223,8 +223,8 @@ este runtime (usado pelo registro Glama).
 
 | Ferramenta | O que faz | Fonte |
 |---|---|---|
-| `uis_search_indicators` | busca por palavra-chave em ~5.060 indicadores (4 temas) com disponibilidade de dados; traduz a palavra do usuário para a da UNESCO e avisa (`vocabulary_notes`); paginação por `offset` | catálogo local (sem chamada à fonte) |
-| `uis_list_geo_units` | 462 códigos de país e de região (NATIONAL/REGIONAL); paginação por `offset` | catálogo local (sem chamada à fonte) |
+| `uis_search_indicators` | busca por palavra-chave em ~5.500 indicadores (4 temas) com disponibilidade de dados; traduz a palavra do usuário para a da UNESCO e avisa (`vocabulary_notes`); paginação por `offset` | catálogo local (sem chamada à fonte) |
+| `uis_list_geo_units` | ~470 códigos de país e de região (NATIONAL/REGIONAL); paginação por `offset` | catálogo local (sem chamada à fonte) |
 | `uis_get_data` | registros por indicador, geo unit e anos, footnotes opcionais | 1 chamada viva à Data API por consulta (release fixada) |
 | `search` | contrato ChatGPT Deep Research: ranqueia a consulta contra o catálogo inteiro, devolve `{ id, title, url }` (`ind:<code>`) | índice em memória construído do catálogo local (24 h) |
 | `fetch` | contrato ChatGPT Deep Research: um indicador em Markdown legível (entrada do catálogo + amostra de dados) com a página pública do Data Browser como `url` | catálogo local + 1 chamada à Data API (amostra) |

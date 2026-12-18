@@ -8,12 +8,13 @@
  */
 
 import type { ProvenanceContextOptions } from "@sbissoli/mcp-provenance";
+import { CATALOG_SIZE, en } from "./uis/catalog-size.js";
 
 export const SERVER_CONFIG = {
   /** Nome curto do servidor (handshake MCP, /status, landing). */
   name: "uis-mcp-server",
   /** Versão do servidor — manter em sincronia com package.json. */
-  version: "2.2.1",
+  version: "2.3.0",
   /** Título de exibição (clientes MCP mostram ao usuário). */
   title: "UNESCO UIS Education Statistics MCP",
   /**
@@ -26,7 +27,7 @@ export const SERVER_CONFIG = {
   websiteUrl: "https://uis.sidneybissoli.com",
   /** Uma frase: o que o servidor serve e de qual fonte. */
   description:
-    "MCP server for the UNESCO Institute for Statistics (UIS) Data API: search ~5,000 " +
+    `MCP server for the UNESCO Institute for Statistics (UIS) Data API: search ~${en(CATALOG_SIZE.indicators)} ` +
     "indicators on education, science/R&D, culture and communication and retrieve data by " +
     "country, region and year — every response carries a deterministic provenance and " +
     "attribution block with the full source URL and date of extraction.",
@@ -159,7 +160,7 @@ export const LANDING = {
    */
   pageTitle: "UNESCO UIS Education Statistics MCP — data for AI agents",
   resumo:
-    "MCP server for the UNESCO Institute for Statistics: ~5,000 indicators on " +
+    `MCP server for the UNESCO Institute for Statistics: ~${en(CATALOG_SIZE.indicators)} indicators on ` +
     "education, science, culture and communication, by country, region and year.",
   exemplos: [
     "“What is Brazil’s out-of-school rate for primary education?”",
@@ -169,7 +170,7 @@ export const LANDING = {
   destaques: [
     "The data release is pinned on every query, so the same question gives the same answer tomorrow.",
     "Every response carries a provenance block with the full source URL and the date of extraction.",
-    "The indicator catalogue and the 462 geo units are served locally — searching costs no upstream call.",
+    `The indicator catalogue and the ~${CATALOG_SIZE.geoUnits} geo units are served locally — searching costs no upstream call.`,
   ] as readonly string[],
   repoUrl: "https://github.com/SidneyBissoli/uis-mcp-server",
   npmUrl: "https://www.npmjs.com/package/uis-mcp-server",

@@ -12,14 +12,14 @@
  * OpenAI; `DEEP_RESEARCH_TOOLS` is the allowlist the tests use).
  *
  * The index: every indicator of the catalogue (`listUisCatalog` — the D1 seed,
- * ~5,060 rows), id `ind:<code>`, keywords from the code's segments, the theme,
+ * thousands of rows), id `ind:<code>`, keywords from the code's segments, the theme,
  * the Data Browser group name, the curated note of `KEY_INDICATORS` when the
  * indicator is one of the 25 curated ones, and the everyday/US words the user
  * asks with when the name carries the UIS's own wording (`askedWordsFor` —
  * "enrollment" for an enrolment indicator; src/uis/vocabulary.ts). Built on first use, kept for 24 h in
  * this module (the Worker is stateless per request, but the isolate keeps the
  * module across requests). Ranked by the package index — relevance, not the
- * ANDed substrings of `uis_search_indicators`. Geo units (462) are NOT
+ * ANDed substrings of `uis_search_indicators`. Geo units are NOT
  * documents; `uis_list_geo_units` covers them.
  *
  * `fetch` renders the catalogue row plus a short SAMPLE of the data (Brazil and
@@ -52,6 +52,7 @@ import { KEY_INDICATORS } from "../resources.js";
 import type { Env } from "../types.js";
 import { fetchUisData, mensagensDeDica, UIS_RELEASE_URL, type UisRecord } from "../uis/api.js";
 import { listUisCatalog, UIS_CATALOG_SOURCE_URL, type UisCatalogRow } from "../uis/catalog.js";
+import { CATALOG_SIZE, en } from "../uis/catalog-size.js";
 import { provenanceExtras, uisDataVintage, uisProvenance } from "../uis/provenance.js";
 import { currentRetrieval, upstreamCall, withUpstreamCall } from "../uis/upstream.js";
 import { askedWordsFor } from "../uis/vocabulary.js";
@@ -383,7 +384,7 @@ export function registerDeepResearchTools(server: McpServer, env: Env, record: R
     // `search "alfabetização"` devolvia lista vazia (sonda de 03/12/2026; opção do mcp-search 0.10.0).
     queryLanguages: "English",
     corpus:
-      "UNESCO UIS statistics (≈5,000 indicators: education — enrolment, completion, literacy, teachers, " +
+      `UNESCO UIS statistics (≈${en(CATALOG_SIZE.indicators)} indicators: education — enrolment, completion, literacy, teachers, ` +
       "spending, SDG 4 —, science/R&D (SDG 9.5), culture (SDG 11.4) and demographic context)",
     richTools: "the `uis_*` tools",
     limit: DEEP_RESEARCH_LIMIT,
