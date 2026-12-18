@@ -8,6 +8,10 @@ Registry; a superfície de cada versão está travada em `surface.lock.json`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **O catálogo passa a se renovar na segunda-feira, como documentado** (`0 7 * * MON`): na Cloudflare o dia `1` é domingo, e a renovação saía um dia antes. Nenhum dado servido estava errado. Guarda em `tests/cron-dia.test.ts`.
+
 ## [2.2.1] — 2026-12-16
 
 ### Changed
