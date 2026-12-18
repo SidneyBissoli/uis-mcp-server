@@ -22,7 +22,7 @@
     { "binding": "UIS_CACHE", "id": "f8120c913832484e936fc5c7c4d31757" }
   ],
 
-  // Catálogo UIS (~5.060 indicadores + 462 geo units, medições docs/06) — busca
+  // Catálogo UIS (indicadores + geo units; tamanhos em src/uis/catalog-size.ts) — busca
   // 100% local, sem chamada ao upstream. Seed: scripts/seed-uis-catalog.mjs.
   // Renovação semanal do catálogo D1 (src/uis/catalog-refresh.ts): a UIS publica 2–3 releases por
   // ano e o seed manual deixava o catálogo envelhecer calado (03/09 → 03/12/2026). Segunda 07:00 UTC,

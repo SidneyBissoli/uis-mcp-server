@@ -58,3 +58,10 @@ jobs:
         env:
           INTEGRATION_TESTS: '1'
         run: npx vitest run tests/live/tamanho.live.test.ts
+
+      # Os tamanhos do catálogo escritos nos textos públicos (src/uis/catalog-size.ts) ainda descrevem a
+      # fonte, com folga de 5%. Vermelho = texto velho: atualizar e subir a versão.
+      - name: Announced catalogue size, live
+        env:
+          INTEGRATION_TESTS: '1'
+        run: npx vitest run tests/live/tamanho-do-catalogo.live.test.ts

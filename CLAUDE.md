@@ -137,6 +137,9 @@ explica no cabeçalho):
   vários lugares (versão, site, ícone) não pode discordar.
 - `contagem-nos-textos.test.ts` — toda contagem de tools escrita para humano bate com a
   superfície real.
+- `tamanho-do-catalogo.test.ts` — o tamanho do catálogo (indicadores, geo units, temas) se escreve SÓ em
+  `src/uis/catalog-size.ts`, arredondado; READMEs e `package.json` o repetem. O par ao vivo
+  (`live/tamanho-do-catalogo.live.test.ts`) reprova quando a fonte se afasta mais de 5%.
 - `pacote-npm-readme.test.ts` — o pacote leva um README só (o npm empacota todo `README*`).
 - `lhm-manifest.test.ts` — `lhm.plugin.json` é derivado da superfície, nunca mantido à mão.
 - `retrieved-at-mais-antigo.test.ts` — resposta que junta partes (release do KV + dados; +

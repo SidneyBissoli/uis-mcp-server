@@ -1,8 +1,8 @@
 /**
  * Tools UNESCO UIS (prefixo de serviço `uis_`, convenção do mcp-builder):
  *
- *  - uis_search_indicators — catálogo local (D1), ~5.060 indicadores em 4 temas;
- *  - uis_list_geo_units   — 462 códigos de país/região (D1);
+ *  - uis_search_indicators — catálogo local (D1), os indicadores em 4 temas;
+ *  - uis_list_geo_units   — os códigos de país/região (D1);
  *  - uis_get_data         — dados via Data API, release fixada, footnotes.
  *
  * Segregação de licenças (contrato de proveniência, §Segregação): este servidor é
@@ -23,6 +23,7 @@ import {
   type UisRecord,
 } from "../uis/api.js";
 import { searchUisCatalog, searchUisGeoUnits, UIS_THEMES, type UisTheme } from "../uis/catalog.js";
+import { CATALOG_SIZE, en } from "../uis/catalog-size.js";
 import { provenance, uisDataVintage, uisProvenance } from "../uis/provenance.js";
 import type { Env } from "../types.js";
 import type { RecordUsage } from "../usage-core.js";
@@ -401,7 +402,7 @@ export function registerUisTools(server: McpServer, env: Env, record: RecordUsag
     {
       title: "Search UNESCO UIS indicators",
       description:
-        "Search the UNESCO Institute for Statistics catalogue of ~5,000 indicators — education, " +
+        `Search the UNESCO Institute for Statistics catalogue of ~${en(CATALOG_SIZE.indicators)} indicators — education, ` +
         "science/R&D, culture and communication — by keywords in the name or code, optionally " +
         "filtered by theme. All terms must match (AND, case-insensitive), so start with 2–3 words " +
         "and drop terms if you get 0 results. Everyday and US wording is resolved to the UIS's own " +
@@ -455,7 +456,7 @@ export function registerUisTools(server: McpServer, env: Env, record: RecordUsag
     {
       title: "List UNESCO UIS geo units",
       description:
-        "Valid geographic codes for uis_get_data: 462 geo units — countries (NATIONAL, ISO " +
+        `Valid geographic codes for uis_get_data: ~${CATALOG_SIZE.geoUnits} geo units — countries (NATIONAL, ISO ` +
         "alpha-3 codes like BRA) and regional aggregates (REGIONAL). Filter by name/code and " +
         "type. Does not return statistical values; these codes apply only to uis_get_data, not " +
         "to other statistical servers.",

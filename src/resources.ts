@@ -13,8 +13,8 @@
  * `-32602`. O servidor não tinha como distinguir "este recurso não existe" de
  * "eu não sirvo recursos", porque a segunda é que era verdade.
  *
- * TODO CÓDIGO CITADO AQUI EXISTE. Os ids vêm do catálogo real (5.063
- * indicadores no seed, release 20260507-91260335) e `tests/resources.test.ts`
+ * TODO CÓDIGO CITADO AQUI EXISTE. Os ids vêm do catálogo real (seed da
+ * release 20260507-91260335) e `tests/resources.test.ts`
  * confere cada um contra `tests/fixtures/catalog-ids.txt`. Documentação que
  * cita código inexistente é pior que documentação nenhuma: manda o cliente
  * gastar uma chamada para descobrir que mentimos.
@@ -26,6 +26,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 
 import { UIS_LIMITS } from "./config.js";
 import { UIS_THEMES } from "./uis/catalog.js";
+import { CATALOG_SIZE, en } from "./uis/catalog-size.js";
 import { provenance, UIS_LICENSE } from "./uis/provenance.js";
 
 export const GUIDE_URI = "uis://guide";
@@ -41,9 +42,8 @@ export const RESOURCE_URIS: readonly string[] = [GUIDE_URI, KEY_INDICATORS_URI, 
  * cobertura: entre variantes do mesmo conceito, entra a que tem mais registros
  * publicados, pela contagem do próprio catálogo.
  *
- * A assimetria de tamanho entre os temas é do acervo, não da curadoria: das
- * 5.063 entradas, 4.986 são de educação — ciência tem 12, cultura 30 e
- * demografia 35.
+ * A assimetria de tamanho entre os temas é do acervo, não da curadoria:
+ * a maior parte é de educação (contagens em `uis/catalog-size.ts`).
  */
 export const KEY_INDICATORS: ReadonlyArray<{
   tema: (typeof UIS_THEMES)[number];
@@ -122,7 +122,7 @@ export function guideMarkdown(): string {
 
 1. \`uis_search_indicators\` — find an indicator **code** by keywords, optionally
    filtered by theme. Searches the catalogue only; it returns no statistical values.
-2. \`uis_list_geo_units\` — find a **geo unit** code: 462 units, countries
+2. \`uis_list_geo_units\` — find a **geo unit** code: ~${CATALOG_SIZE.geoUnits} units, countries
    (\`NATIONAL\`, ISO alpha-3 such as \`BRA\`) and regional aggregates (\`REGIONAL\`).
 3. \`uis_get_data\` — the values, for one or more indicators, geo units and years.
 
@@ -191,8 +191,8 @@ Verified codes, usable directly in \`uis_get_data\` without searching first. Eve
 code here exists in the catalogue this server queries; a test in the repository
 checks that on every build.
 
-The list is deliberately short. The catalogue holds ~5,000 indicators, of which
-almost all are education — science has 12, culture 30, demographic 35. When the
+The list is deliberately short. The catalogue holds ~${en(CATALOG_SIZE.indicators)} indicators: about
+${en(CATALOG_SIZE.education)} on education, ${CATALOG_SIZE.science} on science/R&D, ${CATALOG_SIZE.culture} on culture and ${CATALOG_SIZE.demographic} demographic. When the
 question is not covered below, \`uis_search_indicators\` is the way, not guessing
 a code that looks similar.
 
@@ -207,11 +207,11 @@ distinction carries the answer.
 
 **Units.** The UIS Data API publishes no unit field — neither on the indicator
 definitions nor on the records — so this server cannot hand one over. The unit
-usually closes the indicator name in parentheses: \`(%)\` on about 2,360 of the
-~5,060 indicators, \`(number)\` on about 950, then \`(years)\`, \`(millions)\`,
-\`(constant PPP$ - 2017)\`. Not always: about 1,500 names end in a parity index
-(\`(GPIA)\`, \`(LPIA)\`, \`(WPIA)\`), an estimate type (\`(UIS estimate)\`,
-\`(modelled data)\`) or an education level, and about 90 have no parenthesis.
+usually closes the indicator name in parentheses: \`(%)\` on about ${en(CATALOG_SIZE.percentNames)} of the
+~${en(CATALOG_SIZE.indicators)} indicators, \`(number)\` on about ${en(CATALOG_SIZE.numberNames)}, then \`(years)\`, \`(millions)\`,
+\`(constant PPP$ - 2017)\`. Not always: about ${en(CATALOG_SIZE.parityNames)} names end in a parity index
+(\`(GPIA)\`, \`(LPIA)\`, \`(WPIA)\`), others in an estimate type (\`(UIS estimate)\`,
+\`(modelled data)\`) or an education level, and about ${CATALOG_SIZE.bareNames} have no parenthesis.
 Read the name before stating a unit, and say so when it does not give one.
 `;
 }
