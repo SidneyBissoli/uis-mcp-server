@@ -1,8 +1,8 @@
 /**
  * Seed do catálogo UIS (D1 — tabelas uis_indicators / uis_geounits / uis_meta).
  *
- * Baixa o catálogo de indicadores (`/definitions/indicators`, ~5.060 indicadores),
- * os geo units (`/definitions/geounits`, 462) e a release corrente
+ * Baixa o catálogo de indicadores (`/definitions/indicators`),
+ * os geo units (`/definitions/geounits`) e a release corrente
  * (`/versions/default`), registra o instante REAL da extração (é o retrieved_at
  * que os blocos de proveniência das tools uis_* de catálogo reportam) e gera
  * `scripts/seed-uis-catalog.sql` para o `wrangler d1 execute`.

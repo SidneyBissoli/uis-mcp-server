@@ -203,7 +203,7 @@ export interface UisCatalogListing {
 }
 
 /**
- * O catálogo INTEIRO (~5.060 linhas, ~1 MB em D1) — para o índice de
+ * O catálogo INTEIRO (milhares de linhas, ~1 MB em D1) — para o índice de
  * `search`/`fetch`, construído uma vez por isolate (src/tools/deep-research.ts).
  * As tools `uis_*` nunca chamam isto: buscam por SQL, página a página.
  */
@@ -230,7 +230,7 @@ export interface UisGeoUnitSearchResult {
   sourceUrl: string;
 }
 
-/** Geo units (462 no total) — filtro opcional por texto e tipo (NATIONAL/REGIONAL). */
+/** Geo units — filtro opcional por texto e tipo (NATIONAL/REGIONAL). */
 export async function searchUisGeoUnits(
   env: Env,
   search: string | undefined,

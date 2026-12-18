@@ -8,6 +8,17 @@ Registry; a superfície de cada versão está travada em `surface.lock.json`.
 
 ## [Unreleased]
 
+## [2.3.0] — 2026-12-18
+
+### Fixed
+
+- **O servidor anuncia o tamanho atual do catálogo.** As descrições de `uis_search_indicators`, `uis_list_geo_units` e `search`, as resources, a página inicial, os READMEs e o `package.json` diziam ~5.000 ou ~5.060 indicadores e 462 geo units; a UIS publica 5.556 e 467 (medido em 18/12/2026). Passam a dizer ~5.500 e ~470.
+- **A resource de indicadores-chave dizia que ciência tem 12 indicadores: são 266.** As contagens por tema e por unidade foram medidas de novo. Os dados e a busca nunca dependeram desses números: o catálogo servido já era o atual.
+
+### Added
+
+- **Um lugar só para os tamanhos** (`src/uis/catalog-size.ts`), de onde os textos do servidor derivam, e duas guardas: `tests/tamanho-do-catalogo.test.ts` (READMEs e `package.json` dizem os mesmos números) e `tests/live/tamanho-do-catalogo.live.test.ts`, na integração semanal, que reprova quando a fonte se afasta mais de 5% do anunciado.
+
 ## [2.2.1] — 2026-12-16
 
 ### Changed
