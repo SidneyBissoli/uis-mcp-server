@@ -14,6 +14,7 @@ Registry; a superfície de cada versão está travada em `surface.lock.json`.
 
 - **O servidor anuncia o tamanho atual do catálogo.** As descrições de `uis_search_indicators`, `uis_list_geo_units` e `search`, as resources, a página inicial, os READMEs e o `package.json` diziam ~5.000 ou ~5.060 indicadores e 462 geo units; a UIS publica 5.556 e 467 (medido em 18/12/2026). Passam a dizer ~5.500 e ~470.
 - **A resource de indicadores-chave dizia que ciência tem 12 indicadores: são 266.** As contagens por tema e por unidade foram medidas de novo. Os dados e a busca nunca dependeram desses números: o catálogo servido já era o atual.
+- **O catálogo passa a se renovar na segunda-feira, como documentado** (`0 7 * * MON`): na Cloudflare o dia `1` é domingo, e a renovação saía um dia antes. Nenhum dado servido estava errado. Guarda em `tests/cron-dia.test.ts`.
 
 ### Added
 
